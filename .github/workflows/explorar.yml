@@ -4,23 +4,10 @@ jobs:
   explorar:
     runs-on: ubuntu-latest
     steps:
-      - name: Listar arquivos de dados dos paineis da Aprosoja/MS (coleta autorizada)
-        run: |
-          exit 0
-          curl -sL -o raiz.html -w "raiz %{http_code} %{size_download}\n" "$B/" || true
-          grep -oE 'href="[^"]*"' raiz.html | sort -u | head -60
-          for p in preco-diario vbp custo-producao frete; do
-            mkdir -p $p
-            curl -sL -o $p/index.html -w "$p index %{http_code} %{size_download}\n" "$B/$p/" || true
-            for f in $(grep -oE '(src|href)="[^"]+\.(js|json|csv)[^"]*"' $p/index.html | sed -E 's/^(src|href)="//;s/"$//' | grep -v '^http' | sort -u); do
-              curl -sL -o "$p/$(basename "${f%%\?*}")" -w "$p $f %{http_code} %{size_download}\n" "$B/$p/$f" || true
-            done
-            grep -ohE "fetch\(['\"][^'\"]+['\"]" $p/* 2>/dev/null | sort -u | sed "s/^/$p FETCH /"
-          done
       - uses: actions/checkout@v4
         with:
           path: repo
-      - name: Estrutura dos dados.json
+      - name: Estrutura dos dados de VBP e custo de produção (Aprosoja/MS, coleta autorizada)
         run: |
-          for p in vbp custo-producao frete; do curl -sL -o $p.json "https://paineis.aprosojams.org.br/$p/dados.json"; ls -la $p.json; done
-          python3 repo/ferramentas/inspecionar_json.py vbp.json custo-producao.json frete.json
+          for p in vbp custo-producao; do curl -sL -o $p.json "https://paineis.aprosojams.org.br/$p/dados.json"; curl -sL -o $p.js "https://paineis.aprosojams.org.br/$p/painel.js"; done
+          python3 repo/ferramentas/inspecionar_aprosoja.py
