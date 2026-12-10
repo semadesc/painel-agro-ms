@@ -1,0 +1,25 @@
+name: Explorar fonte (temporario)
+on: workflow_dispatch
+jobs:
+  explorar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Listar arquivos de dados dos paineis da Aprosoja/MS (coleta autorizada)
+        run: |
+          mkdir -p x && cd x
+          B=https://paineis.aprosojams.org.br
+          curl -sL -o raiz.html -w "raiz %{http_code} %{size_download}\n" "$B/" || true
+          grep -oE 'href="[^"]*"' raiz.html | sort -u | head -60
+          for p in produtividade preco-diario armazenagem vbp custo-producao frete enos risco-producao calculadora; do
+            mkdir -p $p
+            curl -sL -o $p/index.html -w "$p index %{http_code} %{size_download}\n" "$B/$p/" || true
+            for f in $(grep -oE '(src|href)="[^"]+\.(js|json|csv)[^"]*"' $p/index.html | sed -E 's/^(src|href)="//;s/"$//' | grep -v '^http' | sort -u); do
+              curl -sL -o "$p/$(basename "${f%%\?*}")" -w "$p $f %{http_code} %{size_download}\n" "$B/$p/$f" || true
+            done
+            grep -ohE "fetch\(['\"][^'\"]+['\"]" $p/* 2>/dev/null | sort -u | sed "s/^/$p FETCH /"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: explorar
+          path: x
+          retention-days: 1
