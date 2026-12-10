@@ -3,11 +3,11 @@ name: Coleta de dados
 on:
   schedule:
     - cron: "17 10 * * 1"   # segundas-feiras, 06:17 em MS (10:17 UTC): todas as fontes
-    - cron: "41 11 * * *"   # todos os dias, 07:41 em MS (11:41 UTC): só preços da Aprosoja/MS
+    - cron: "41 11 * * *"   # todos os dias, 07:41 em MS (11:41 UTC): preços e custo de produção da Aprosoja/MS
   workflow_dispatch:
     inputs:
       pesquisas:
-        description: "Fontes a coletar: pesquisas do IBGE (ex.: pam ppm), conab ou aprosoja. Vazio = todas"
+        description: "Fontes a coletar: pesquisas do IBGE (ex.: pam ppm), conab, aprosoja ou mapa. Vazio = todas"
         required: false
         default: ""
       completo:
@@ -33,15 +33,19 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - name: Coletar IBGE
-        if: ${{ github.event.schedule != '41 11 * * *' && inputs.pesquisas != 'conab' && inputs.pesquisas != 'aprosoja' }}
+        if: ${{ github.event.schedule != '41 11 * * *' && inputs.pesquisas != 'conab' && inputs.pesquisas != 'aprosoja' && inputs.pesquisas != 'mapa' }}
         run: python coleta/ibge.py ${{ inputs.pesquisas }} ${{ inputs.completo && '--completo' || '' }}
       - name: Coletar CONAB
         if: ${{ github.event.schedule != '41 11 * * *' && (!inputs.pesquisas || inputs.pesquisas == 'conab') }}
         run: python coleta/conab.py
-      - name: Coletar Aprosoja/MS (SIGA-MS e preços)
-        continue-on-error: true   # falha da Aprosoja não impede gravar IBGE e CONAB
+      - name: Coletar Aprosoja/MS (SIGA-MS, preços e custo de produção)
+        continue-on-error: true   # falha da Aprosoja não impede gravar as demais fontes
         if: ${{ !inputs.pesquisas || inputs.pesquisas == 'aprosoja' }}
-        run: python coleta/aprosoja.py ${{ github.event.schedule == '41 11 * * *' && 'precos' || '' }}
+        run: python coleta/aprosoja.py ${{ github.event.schedule == '41 11 * * *' && 'precos custo' || '' }}
+      - name: Coletar MAPA (Valor Bruto da Produção)
+        continue-on-error: true   # falha do MAPA não impede gravar as demais fontes
+        if: ${{ github.event.schedule != '41 11 * * *' && (!inputs.pesquisas || inputs.pesquisas == 'mapa') }}
+        run: python coleta/mapa.py
       - name: Gravar no repositório
         run: |
           git config user.name "coleta-automatica"

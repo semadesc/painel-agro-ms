@@ -1,15 +1,19 @@
-"""Coleta os dados dos painéis da Aprosoja/MS (SIGA-MS e preços), com autorização da entidade.
+"""Coleta os dados dos painéis da Aprosoja/MS (SIGA-MS, preços e custo de produção), com autorização da entidade.
 
 Fontes (arquivos de dados que os próprios painéis carregam):
-  - produtividade: https://paineis.aprosojams.org.br/produtividade/dados.js
-  - preço diário:  https://paineis.aprosojams.org.br/preco-diario/dados.json
+  - produtividade (SIGA-MS): https://paineis.aprosojams.org.br/produtividade/dados.js
+  - preço diário:            https://paineis.aprosojams.org.br/preco-diario/dados.json
+  - custo de produção:       https://paineis.aprosojams.org.br/custo-producao/dados.json
 
 Saída em data/aprosoja/:
-  - siga_municipios.csv  safra, situacao, cod_ibge, municipio, cultura, variavel, unidade, valor
-  - siga_estado.csv      safra, situacao, cultura, variavel, unidade, valor
-  - precos_medias.csv    data, cod_ibge, praca, produto, preco   (média das fontes, como publicada)
-  - precos_fontes.csv    data, cod_ibge, praca, produto, fonte, preco
-Os arquivos de preço são acumulados: datas antigas que saírem do arquivo da fonte são mantidas.
+  - siga_municipios.csv     safra, estimativa, cod_ibge, municipio, cultura, variavel, unidade, valor
+  - siga_estado.csv         safra, estimativa, cultura, variavel, unidade, valor
+  - precos_medias.csv       data, cod_ibge, praca, produto, preco   (média das fontes, como publicada)
+  - precos_fontes.csv       data, cod_ibge, praca, produto, fonte, preco
+  - custo_composicao.csv    cultura, safra, grupo, item, valor      (R$ por hectare)
+  - custo_total.csv         cultura, safra, valor                   (R$ por hectare)
+  - custo_indicadores.csv   cultura, safra, indicador, valor, unidade, referencia
+Preços e custos são acumulados: valores antigos que saírem do arquivo da fonte são mantidos.
 Nenhum valor é recalculado; apenas a estrutura é convertida para tabela.
 """
 import csv
@@ -98,7 +102,7 @@ def produtividade(cods):
             var, cult = k.rsplit("_", 1)
             if v is None or var not in VARIAVEIS or cult not in CULTURAS:
                 continue
-            yield {"safra": safra_curta(safra), "situacao": "estimativa" if safra in estimativas else "consolidada",
+            yield {"safra": safra_curta(safra), "estimativa": "sim" if safra in estimativas else "não",
                    "cultura": CULTURAS[cult], "variavel": VARIAVEIS[var][0], "unidade": VARIAVEIS[var][1], "valor": v}
 
     for municipio, safras in o["ALL"].items():
@@ -112,8 +116,8 @@ def produtividade(cods):
         est.extend(linhas_de(reg, safra))
     if sem_codigo:
         print("  AVISO: municípios sem código IBGE:", ", ".join(sorted(sem_codigo)))
-    gravar("siga_municipios.csv", ["safra", "situacao", "cod_ibge", "municipio", "cultura", "variavel", "unidade", "valor"], mun)
-    gravar("siga_estado.csv", ["safra", "situacao", "cultura", "variavel", "unidade", "valor"], est)
+    gravar("siga_municipios.csv", ["safra", "estimativa", "cod_ibge", "municipio", "cultura", "variavel", "unidade", "valor"], mun)
+    gravar("siga_estado.csv", ["safra", "estimativa", "cultura", "variavel", "unidade", "valor"], est)
 
 
 def precos(cods):
@@ -140,11 +144,53 @@ def precos(cods):
              ["data", "praca", "produto", "fonte"], por_fonte)
 
 
+def custo():
+    print("[aprosoja] custo de produção")
+    c = json.loads(baixar("custo-producao/dados.json"))
+    data_preco = c.get("data_preco", "")
+    composicao, totais, indicadores = [], [], []
+    for chave_cult, d in c["culturas"].items():
+        cultura = CULTURAS.get(chave_cult, chave_cult.capitalize())
+        at, ant = d["safra_at"], d["safra_ant"]
+        for item, v_at, v_ant in zip(d["cats"], d["v_at"], d["v_ant"]):
+            if v_at is not None:
+                composicao.append({"cultura": cultura, "safra": at, "grupo": "Composição do custo", "item": item, "valor": v_at})
+            if v_ant is not None:
+                composicao.append({"cultura": cultura, "safra": ant, "grupo": "Composição do custo", "item": item, "valor": v_ant})
+        for item, v in d.get("outros_vars", []):
+            if v is not None:
+                composicao.append({"cultura": cultura, "safra": at, "grupo": "Detalhe de outros variáveis", "item": item, "valor": v})
+        h = d.get("historico", {})
+        for safra, v in zip(h.get("safras", []), h.get("custos", [])):
+            if v is not None:
+                totais.append({"cultura": cultura, "safra": safra, "valor": v})
+        k = d.get("kpis", {})
+        for indicador, campo, unidade, ref in [
+            ("Custo total", "custo_ha", "R$ por hectare", ""),
+            ("Custo por saca", "custo_sc", "R$ por saca de 60 kg", ""),
+            ("Produtividade de referência", "prod", "Sacas por hectare", ""),
+            ("Preço de referência (média das praças de MS)", "preco", "R$ por saca de 60 kg", data_preco),
+        ]:
+            if k.get(campo) is not None:
+                indicadores.append({"cultura": cultura, "safra": at, "indicador": indicador,
+                                    "valor": round(k[campo], 4), "unidade": unidade, "referencia": ref})
+    acumular("custo_composicao.csv", ["cultura", "safra", "grupo", "item", "valor"], ["cultura", "safra", "grupo", "item"], composicao)
+    acumular("custo_total.csv", ["cultura", "safra", "valor"], ["cultura", "safra"], totais)
+    acumular("custo_indicadores.csv", ["cultura", "safra", "indicador", "valor", "unidade", "referencia"],
+             ["cultura", "safra", "indicador"], indicadores)
+
+
 if __name__ == "__main__":
     SAIDA.mkdir(parents=True, exist_ok=True)
     cods = codigos()
-    partes = sys.argv[1:] or ["produtividade", "precos"]
-    if "produtividade" in partes:
-        produtividade(cods)
-    if "precos" in partes:
-        precos(cods)
+    partes = sys.argv[1:] or ["produtividade", "precos", "custo"]
+    falhas = []
+    for parte, funcao in [("produtividade", lambda: produtividade(cods)), ("precos", lambda: precos(cods)), ("custo", custo)]:
+        if parte in partes:
+            try:
+                funcao()
+            except Exception as erro:  # uma parte com problema não impede as outras
+                print(f"  ERRO em {parte}: {erro}")
+                falhas.append(parte)
+    if falhas:
+        sys.exit(1)
