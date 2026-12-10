@@ -11,7 +11,7 @@ const municipios = geo.features.map((f) => ({nome: f.properties.name, cod: Strin
 const nomeDe = new Map(municipios.map((m) => [m.cod, m.nome]));
 const extenso = (v, unidade) => {
   const {numero, escala} = porExtenso(v);
-  return html`<strong>${numero}</strong> ${escala ? `${escala} de ${unidade}` : unidade}`;
+  return html`<strong>${numero}</strong> ${escala ? `${escala}${escala === "mil" ? " " : " de "}${unidade}` : unidade}`;
 };
 ```
 
@@ -40,7 +40,7 @@ const mapaInicio = mapaMS(geo, valores, {
 <section class="inicio-hero">
   <div class="inicio-texto">
     <span class="selo">Base principal: SIGA-MS (Aprosoja/MS)</span>
-    <h1>Painel Agropecuário de Mato Grosso do Sul</h1>
+    <h1>Painel Agropecuário <span class="nao-quebrar">de Mato Grosso do Sul</span></h1>
     <p class="lead">Consulte por município e por safra os dados de produção, preços e custos da agropecuária do estado, veja os mapas e baixe os arquivos.</p>
     <div class="consulta">${inConsulta}${abrir}</div>
     <p class="inicio-credito">Os dados de soja e milho vêm do SIGA-MS, o Sistema de Informação Geográfica do Agronegócio, mantido pela Aprosoja/MS com apoio do Governo de Mato Grosso do Sul. IBGE, CONAB e MAPA aparecem como fontes complementares.</p>
@@ -64,9 +64,9 @@ const celula = (v, unidade) => (v == null ? html`<td>sem dado</td>` : html`<td>$
 display(html`<div class="ficha-rolagem"><table class="ficha">
   <thead><tr><th></th>${ficha.map((c) => html`<th><span>${c.cultura}</span>Safra ${c.safra}${c.estimativa ? html` <em>estimativa</em>` : ""}</th>`)}</tr></thead>
   <tbody>
-    <tr><th>Área plantada</th>${ficha.map((c) => celula(c.area, "hectares"))}</tr>
-    <tr><th>Produção</th>${ficha.map((c) => celula(c.producao, "toneladas"))}</tr>
-    <tr><th>Produtividade</th>${ficha.map((c) => (c.produtividade == null ? html`<td>sem dado</td>` : html`<td><strong>${fmt(c.produtividade)}</strong> sacas por hectare</td>`))}</tr>
+    <tr><th>Área plantada</th>${ficha.map((c) => celula(c.area, "ha"))}</tr>
+    <tr><th>Produção</th>${ficha.map((c) => celula(c.producao, "t"))}</tr>
+    <tr><th>Produtividade</th>${ficha.map((c) => (c.produtividade == null ? html`<td>sem dado</td>` : html`<td><strong>${fmt(c.produtividade)}</strong> sc/ha</td>`))}</tr>
   </tbody>
 </table></div>`);
 ```

@@ -23,7 +23,7 @@ const anoPevs = (await consulta(db, `select max(periodo) as p from floresta`))[0
 ```
 
 <header class="pagina-topo">
-  <span class="selo">SIGA-MS em primeiro plano</span>
+  <span class="selo">Consulta integrada: SIGA-MS e IBGE</span>
   <h1>Consulta por município</h1>
   <p class="lead">Escolha um município para ver, numa só página, a safra de soja e milho segundo o SIGA-MS e os dados complementares do IBGE sobre lavouras, rebanhos e florestas plantadas.</p>
 </header>

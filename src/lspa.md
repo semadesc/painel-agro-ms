@@ -70,7 +70,7 @@ const grafico = linhas.some((d) => d.valor_num != null) ? colunasTempo(linhas.fi
   <section class="painel">
     <h3>Divulgações de ${ano}</h3>
     <p class="painel-sub">${unidade}.</p>
-    ${tabela(linhas, {colunas: [{campo: "mes", titulo: "Mês de referência"}, {campo: "valor_num", titulo: variavel, numero: true, formato: (v, l) => (v == null ? l.valor : fmt(v))}], ordem: {campo: "mes", sentido: 1}, alturaMax: 480})}
+    ${tabela(linhas, {colunas: [{campo: "mes", titulo: "Mês de referência"}, {campo: "valor_num", titulo: variavel, numero: true, formato: (v, l) => (v == null ? l.valor : fmt(v))}], ordem: {campo: "periodo", sentido: 1}, alturaMax: 480})}
   </section>
 </div>
 

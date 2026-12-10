@@ -5,7 +5,7 @@ toc: false
 
 ```js
 import {segmentado, selecao, figuras, tabela, colunasTempo, barrasHorizontais, botao, baixarCSV, baixarPNG, consulta, inteiro,
-  fmt, reais, slug, COR, larguraColuna} from "./components/util.js";
+  fmt, reais, curto, slug, COR, larguraColuna} from "./components/util.js";
 const meta = await FileAttachment("data/vbp_metadados.json").json();
 const db = await DuckDBClient.of({vbp: inteiro(FileAttachment("data/vbp.parquet"))});
 const anos = (await consulta(db, `select distinct ano from vbp order by ano desc`)).map((d) => d.ano);
@@ -51,7 +51,7 @@ ${figuras([
 
 ```js
 const graficoProdutos = barrasHorizontais(produtos, {x: "valor", y: "produto", largura: larguraColuna(width, 7 / 12),
-  cor: COR.azul, unidade: "R$", formato: (v) => reais(v).replace(/,\d\d$/, ""), margemEsquerda: 130});
+  cor: COR.azul, unidade: "R$", formato: (v) => reais(v).replace(/,\d\d$/, ""), formatoRotulo: (v) => `R$ ${curto(v)}`, margemEsquerda: 130});
 ```
 
 <div class="colunas-mapa">

@@ -38,8 +38,8 @@ export const curto = (v) => {
 export function porExtenso(v) {
   if (v == null || Number.isNaN(v)) return {numero: "", escala: ""};
   const a = Math.abs(v);
-  if (a >= 1e9) return {numero: nf2.format(v / 1e9), escala: "bilhões"};
-  if (a >= 1e6) return {numero: nf2.format(v / 1e6), escala: "milhões"};
+  if (a >= 1e9) return {numero: nf2.format(v / 1e9), escala: a < 2e9 ? "bilhão" : "bilhões"};
+  if (a >= 1e6) return {numero: nf2.format(v / 1e6), escala: a < 2e6 ? "milhão" : "milhões"};
   if (a >= 1e5) return {numero: nf1.format(v / 1e3), escala: "mil"};
   return {numero: nf.format(v), escala: ""};
 }
@@ -165,7 +165,7 @@ export function figuras(itens) {
     if (typeof it.valor === "number") {
       const {numero, escala} = porExtenso(it.valor);
       v.append(el("strong", null, it.prefixo ? `${it.prefixo} ${numero}` : numero));
-      const u = [escala, it.unidade].filter(Boolean).join(escala && it.unidade ? " de " : "");
+      const u = [escala, it.unidade].filter(Boolean).join(escala && it.unidade ? (escala === "mil" ? " " : " de ") : "");
       if (u) v.append(el("span", "figura-unidade", u));
     } else {
       v.append(el("strong", null, it.valor ?? "sem dado"));
@@ -388,12 +388,13 @@ export function mapaMS(geo, valores, {
     const larguraLeg = Math.min(W - 8, 420);
     const passo = larguraLeg / (cores.length + 1);
     const lim = escala.quantiles();
+    const apertado = passo < 58;
     const titulo = document.createElementNS(NS, "text");
     titulo.setAttribute("y", 10);
     titulo.setAttribute("font-size", 12);
     titulo.setAttribute("font-weight", 600);
     titulo.setAttribute("fill", COR.cinza);
-    titulo.textContent = unidade || "Valor";
+    titulo.textContent = `${unidade || "Valor"}${apertado ? " (cinza: sem registro)" : ""}`;
     g.append(titulo);
     const caixas = [[COR.nevoa, "0 ou sem registro"], ...cores.map((c) => [c, null])];
     caixas.forEach(([c], i) => {
@@ -413,9 +414,10 @@ export function mapaMS(geo, valores, {
     t0.setAttribute("y", 46);
     t0.setAttribute("font-size", 11);
     t0.setAttribute("fill", COR.cinza);
-    t0.textContent = "sem registro";
+    t0.textContent = apertado ? "" : "sem registro";
     g.append(t0);
     lim.forEach((q, i) => {
+      if (apertado && i % 2 === 1 && lim.length > 3) return;
       const t = document.createElementNS(NS, "text");
       t.setAttribute("x", (i + 2) * passo - 1);
       t.setAttribute("y", 46);
@@ -451,7 +453,7 @@ export function colunasTempo(dados, {x, y, largura = 640, altura = 280, cor = CO
   return Plot.plot({
     width: largura, height: altura, marginLeft, marginRight, marginTop: 26, marginBottom: girar ? 62 : 30,
     style: estiloPlot,
-    x: {type: "band", label: null, tickSize: 0, padding: 0, tickRotate: girar ? -38 : 0,
+    x: {type: "band", label: null, tickSize: 0, padding: 0, domain: dominio, tickRotate: girar ? -38 : 0,
         tickFormat: (d) => (marcarCada > 1 && Number(d) % marcarCada !== 0 ? "" : k > 1 && (dominio.length - 1 - dominio.indexOf(d)) % k !== 0 ? "" : rotuloX(d))},
     y: {label: unidade || null, grid: true, tickSize: 0, nice: true, tickFormat: curto, labelArrow: "none", labelAnchor: "top"},
     marks: [
@@ -465,19 +467,23 @@ export function colunasTempo(dados, {x, y, largura = 640, altura = 280, cor = CO
 
 // Barras horizontais ordenadas (uma série), com valor na ponta. comparar: campo de referência (traço cinza).
 export function barrasHorizontais(dados, {x, y, largura = 640, cor = COR.azul, unidade = "", formato = fmt, comparar = null,
-  margemEsquerda = 190} = {}) {
+  margemEsquerda = 190, formatoRotulo = null} = {}) {
   const ordenados = [...dados].sort((a, b) => (b[x] ?? 0) - (a[x] ?? 0));
-  const altura = Math.max(80, ordenados.length * 32 + 40);
+  const estreito = largura < 520;
+  const altura = Math.max(80, ordenados.length * (estreito ? 28 : 32) + 40);
   const maior = d3.max(ordenados, (d) => Math.max(d[x] ?? 0, comparar ? d[comparar] ?? 0 : 0)) ?? 0;
+  const rotulo = formatoRotulo ?? formato;
+  const posRotulo = (d) => Math.max(d[x] ?? 0, comparar ? d[comparar] ?? 0 : 0);
   return Plot.plot({
-    width: largura, height: altura, marginLeft: margemEsquerda, marginRight: 96, marginTop: 8, marginBottom: 28,
+    width: largura, height: altura, marginLeft: Math.min(margemEsquerda, Math.round(largura * 0.4)), marginRight: estreito ? 64 : 96,
+    marginTop: 8, marginBottom: 28,
     style: estiloPlot,
     y: {label: null, domain: ordenados.map((d) => d[y]), tickSize: 0, padding: 0.36},
     x: {label: unidade || null, grid: true, tickSize: 0, nice: true, domain: [0, maior * 1.02], tickFormat: curto, labelArrow: "none", labelAnchor: "right"},
     marks: [
       Plot.barX(ordenados, {x, y, fill: cor, rx2: 4}),
       comparar ? Plot.tickX(ordenados, {x: comparar, y, stroke: COR.grafite, strokeWidth: 2, insetTop: -3, insetBottom: -3}) : null,
-      Plot.text(ordenados, {x, y, text: (d) => formato(d[x]), textAnchor: "start", dx: 6, fill: COR.grafite, fontWeight: 600}),
+      Plot.text(ordenados, {x: posRotulo, y, text: (d) => rotulo(d[x]), textAnchor: "start", dx: 7, fill: COR.grafite, fontWeight: 600}),
       Plot.ruleX([0], {stroke: COR.cinza}),
       Plot.tip(ordenados, Plot.pointerY({x, y, fill: "white", stroke: COR.linha,
         title: (d) => `${d[y]}\n${formato(d[x])}${unidade ? " " + unidade : ""}${comparar && d[comparar] != null ? `\nReferência: ${formato(d[comparar])}` : ""}`}))

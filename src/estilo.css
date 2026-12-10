@@ -350,3 +350,7 @@ a.botao { text-decoration: none; }
 .inicio-hero { align-items: start; }
 .inicio-texto { padding-top: 0.5rem; }
 .inicio-texto h1 { max-width: none !important; font-size: 44px !important; }
+.inicio-hero { align-items: center; }
+.inicio-texto h1 { font-size: 40px !important; }
+@media (min-width: 761px) { .nao-quebrar { white-space: nowrap; } }
+.ficha { min-width: 540px; }
