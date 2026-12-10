@@ -1,0 +1,21 @@
+{
+ "referencia": "202610",
+ "mes_referencia": "outubro/2026",
+ "planilha": "https://www.gov.br/agricultura/pt-br/assuntos/politica-agricola/valor-bruto-da-producao-agropecuaria-vbp/202610VBPREGIONAL.xlsx",
+ "pagina": "https://www.gov.br/agricultura/pt-br/assuntos/politica-agricola/valor-bruto-da-producao-agropecuaria-vbp",
+ "notas_corrigido": [
+  "Fonte Produção: Lavouras: IBGE - Levantamento Sistemático da Produção Agrícola - LSPA, outubro/2026, e para Algodão, Conab (ver nota na planilha algodão); Pecuária: IBGE - Pesquisa Trimestral do Abate de Animais; Pesquisa Trimestral do Leite, Produção de Ovos de Galinha. Considerou-se para o ano em curso a produção dos últimos 4 trimestres.",
+  "Fonte Preços: Cepea/Esalq/USP, CONAB e FGV/FGVDados; Preços Recebidos pelos Produtores média anual para os anos fechados e para 2026, preços médios de janeiro a outubro.",
+  "PREÇOS CONAB para: Algodão, Amendoim, Arroz, Banana, Batata – inglesa, Cacau, Cana-de-açúcar, Cebola, Feijão, Fumo, Laranja, Mamona, Mandioca, Milho, Pimenta-do-reino, Soja, Tomate, Uva, Bovinos, Suínos, Leite e Ovos; PREÇOS CEPEA/ESALQ/USP para: Café, Maçã, Trigo, Suíno (RS) e Frango; Café refere-se ao café arábica tipo 6, bebida dura para melhor e café robusta tipo 6, peneira 13 acima, com 86 defeitos; maçã refere-se a maçã gala nacional.",
+  "OBS: Devido a descontinuidade da informação pela FGV-FGVDados, comunicado da FGV em 24/04/2017, foram usados preços da FGV até dez/2016. A partir desta data os produtos, que antes eram informados pela FGV, passaram a ser substituídos pelos preços da Conab. E pelo IBGE, descontinuidade de cebola, pimenta-do-reino e maçã, a partir de janeiro/2018.",
+  "* Valores deflacionados pelo IGP-DI da FGV - outubro/2026. Elaboração: DAEP/SPA/MAPA."
+ ],
+ "notas_nominal": [
+  "Fonte Produção: Lavouras: IBGE - Levantamento Sistemático da Produção Agrícola - LSPA, outubro/2026; Pecuária: IBGE - Pesquisa Trimestral do Abate de Animais; Pesquisa Trimestral do Leite, Produção de Ovos de Galinha. Considerou-se para o ano em curso a produção dos últimos 4 trimestres.",
+  "Fonte Preços: Cepea/Esalq/USP, CONAB e FGV/FGVDados; Preços Recebidos pelos Produtores média anual para os anos fechados e para 2026, preços médios de janeiro a outubro.",
+  "PREÇOS CONAB para: Algodão, Amendoim, Arroz, Banana, Batata – inglesa, Cacau, Cana-de-açúcar, Cebola, Feijão, Fumo, Laranja, Mamona, Mandioca, Milho, Pimenta-do-reino, Soja, Tomate, Uva, Bovinos, Suínos, Leite e Ovos; PREÇOS CEPEA/ESALQ/USP para: Café, Maçã, Trigo, Suíno (RS) e Frango; Café refere-se ao café arábica tipo 6, bebida dura para melhor e café robusta tipo 6, peneira 13 acima, com 86 defeitos; maçã refere-se a maçã gala nacional.",
+  "OBS: Devido a descontinuidade da informação pela FGV-FGVDados, comunicado da FGV em 24/04/2017, foram usados preços da FGV até dez/2016. A partir desta data os produtos, que antes eram informados pela FGV, passaram a ser substituídos pelos preços da Conab.",
+  "* Valores nominais. Elaboração: DAEP/SPA/MAPA."
+ ],
+ "coletado_em": "2026-12-10"
+}
