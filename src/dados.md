@@ -67,7 +67,7 @@ ${quadro(OUTRAS_FONTES)}
 - **IBGE**: [Sistema IBGE de Recuperação Automática (SIDRA)](https://sidra.ibge.gov.br/), API de agregados: PAM, PPM, PEVS e LSPA.
 - **CONAB**: [Portal de Informações Agropecuárias](https://portaldeinformacoes.conab.gov.br/), arquivos de dados de safra de grãos e de cana-de-açúcar.
 - **MAPA**: [Valor Bruto da Produção Agropecuária](https://www.gov.br/agricultura/pt-br/assuntos/politica-agricola/valor-bruto-da-producao-agropecuaria-vbp), planilha regional mensal, aba de Mato Grosso do Sul.
-- **ZAE-MS**: Zoneamento Agroecológico do Estado de Mato Grosso do Sul, SEMADESC e Embrapa Solos: mapa de potencial de terras para irrigação.
+- **ZAE-MS**: Zoneamento Agroecológico do Estado de Mato Grosso do Sul, SEMADESC e Embrapa Solos: mapas do zoneamento agroecológico, de solos e de potencial de terras para irrigação.
 - **Malha municipal**: IBGE.
 
 ## Como os dados são apresentados

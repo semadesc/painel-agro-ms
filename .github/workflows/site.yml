@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "estatico/**"
       - "observablehq.config.js"
       - "package.json"
       - "package-lock.json"
@@ -38,6 +39,7 @@ jobs:
       - run: pip install pyarrow
       - run: npm ci
       - run: npm run build
+      - run: cp -r estatico/. dist/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -424,3 +424,7 @@ a.botao { text-decoration: none; }
 .painel-criterios { padding: 14px 20px 6px; max-width: 980px; }
 table.criterios td:first-child { white-space: nowrap; font-weight: 600; width: 1%; padding-right: 24px; }
 table.criterios tbody tr:last-child td { border-bottom: none; }
+.painel-criterios { overflow-x: auto; }
+table.criterios th.num, table.criterios td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.legenda-completa td:nth-child(2) { white-space: nowrap; color: var(--ms-cinza); }
+.mapa-blocos .mapa-palco { overflow: hidden; }

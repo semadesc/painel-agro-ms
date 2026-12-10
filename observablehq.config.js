@@ -32,6 +32,8 @@ export default {
     {
       name: "Zoneamento Agroecológico",
       pages: [
+        {name: "Zoneamento agroecológico", path: "/zae-zoneamento"},
+        {name: "Solos", path: "/zae-solos"},
         {name: "Potencial de terras para irrigação", path: "/zae-irrigacao"}
       ]
     },

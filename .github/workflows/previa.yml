@@ -23,6 +23,7 @@ jobs:
       - run: pip install pyarrow playwright && python -m playwright install --with-deps chromium
       - run: npm ci
       - run: npm run build
+      - run: cp -r estatico/. dist/
       - name: Capturar páginas
         run: |
           (cd dist && python -m http.server 8000 >/dev/null 2>&1 &)
