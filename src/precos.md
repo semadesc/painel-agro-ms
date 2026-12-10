@@ -41,7 +41,7 @@ const colunasMedia = [{campo: "data", titulo: "Data"}, {campo: "praca", titulo: 
   <p class="fonte">Média das fontes, em R$ por saca, por dia de cotação.</p>
   ${serie.length ? resize((w) => Plot.plot({
     width: w, height: 320, marginLeft: 60,
-    x: {label: null, type: "time"},
+    x: {label: null, type: "time", tickFormat: (d) => (d.getMonth() === 0 ? `jan\n${d.getFullYear()}` : d.toLocaleDateString("pt-BR", {month: "short"}).replace(".", ""))},
     y: {label: "R$/saca", grid: true, tickFormat: (v) => fmt(v)},
     marks: [
       Plot.lineY(serie, {x: "dia", y: "preco", stroke: "#004f9f", strokeWidth: 2}),

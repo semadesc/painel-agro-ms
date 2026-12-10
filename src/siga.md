@@ -85,10 +85,10 @@ const serie = [...await consulta(db, `select localidade, cod_ibge, periodo, vari
 
 <div class="card">
   <h2>${municipio}: ${categoria}</h2>
-  <p class="fonte">${variavel}. ${conjunto.rotuloPeriodo === "Safra" ? "Safras" : "Anos"} sem barra: sem registro.${variavel.startsWith("Valor") ? " Valores em moeda corrente de cada ano, sem correção; ver a coluna Unidade do arquivo." : ""}</p>
+  <p class="fonte">${variavel}. ${conjunto.rotuloPeriodo === "Safra" ? "Safras" : "Anos"} sem barra: sem registro.${serie.some((d) => d.periodo.includes("estimativa")) ? " (est.): estimativa." : ""}${variavel.startsWith("Valor") ? " Valores em moeda corrente de cada ano, sem correção; ver a coluna Unidade do arquivo." : ""}</p>
   ${serie.length ? resize((w) => Plot.plot({
-    width: w, height: 300, marginLeft: 70, marginBottom: w < 700 && isNaN(Number(serie[0].periodo)) ? 60 : 30,
-    x: {label: null, type: "band", tickRotate: w < 700 && isNaN(Number(serie[0].periodo)) ? -45 : 0, tickFormat: (d) => (serie.length > 15 && Number(d) % (w < 600 ? 10 : 5) !== 0 ? "" : d)},
+    width: w, height: 300, marginLeft: 70, marginBottom: isNaN(Number(serie[0].periodo)) ? 60 : 30,
+    x: {label: null, type: "band", tickRotate: isNaN(Number(serie[0].periodo)) ? -35 : 0, tickFormat: (d) => (isNaN(Number(d)) ? d.replace(" (estimativa)", " (est.)") : serie.length > 15 && Number(d) % (w < 600 ? 10 : 5) !== 0 ? "" : d)},
     y: {label: serie.at(-1).unidade, grid: true, tickFormat: (v) => fmt(v)},
     marks: [
       Plot.barY(serie.filter((d) => d.valor_num != null), {x: "periodo", y: "valor_num", fill: "#004f9f", tip: {format: {y: (v) => fmt(v)}}}),
