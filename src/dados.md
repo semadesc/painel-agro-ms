@@ -8,8 +8,8 @@ import {botao, baixarCSV} from "./components/util.js";
 const REPO = "https://github.com/semadesc/painel-agro-ms/tree/main/data";
 const SIGA_APROSOJA = [
   {nome: "Uso e ocupação do solo", fonte: "SIGA-MS (Aprosoja/MS)", recorte: "79 municípios, 1ª e 2ª safra, desde 2020/21", arq: FileAttachment("data/uso_solo.parquet"), pasta: "aprosoja"},
-  {nome: "Soja e milho 2ª safra por município", fonte: "SIGA-MS (Aprosoja/MS)", recorte: "79 municípios, por safra, desde 2013/14", arq: FileAttachment("data/siga_municipios.parquet"), pasta: "aprosoja"},
-  {nome: "Soja e milho 2ª safra, total do estado", fonte: "SIGA-MS (Aprosoja/MS)", recorte: "Estado, por safra, desde 2013/14", arq: FileAttachment("data/siga_estado.parquet"), pasta: "aprosoja"},
+  {nome: "Produção de soja e milho por município", fonte: "SIGA-MS (Aprosoja/MS)", recorte: "79 municípios, soja 1ª safra e milho 2ª safra, desde 2013/14", arq: FileAttachment("data/siga_municipios.parquet"), pasta: "aprosoja"},
+  {nome: "Produção de soja e milho, total do estado", fonte: "SIGA-MS (Aprosoja/MS)", recorte: "Estado, soja 1ª safra e milho 2ª safra, desde 2013/14", arq: FileAttachment("data/siga_estado.parquet"), pasta: "aprosoja"},
   {nome: "Preços: média das fontes", fonte: "Aprosoja/MS", recorte: "12 praças, diário, desde março de 2024", arq: FileAttachment("data/precos_medias.parquet"), pasta: "aprosoja"},
   {nome: "Preços: cotações por fonte", fonte: "Aprosoja/MS", recorte: "12 praças, diário, desde maio de 2026", arq: FileAttachment("data/precos_fontes.parquet"), pasta: "aprosoja"},
   {nome: "Custo de produção: composição", fonte: "Aprosoja/MS", recorte: "Estado, por safra e item de custo", arq: FileAttachment("data/custo_composicao.parquet"), pasta: "aprosoja"},
