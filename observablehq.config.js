@@ -12,7 +12,8 @@ export default {
     {
       name: "SIGA-MS e Aprosoja/MS",
       pages: [
-        {name: "Safra de soja e milho por município", path: "/siga"},
+        {name: "Uso e ocupação do solo", path: "/uso-solo"},
+        {name: "Produção de soja e milho", path: "/siga"},
         {name: "Preços de soja e milho", path: "/precos"},
         {name: "Custo de produção", path: "/custo"}
       ]

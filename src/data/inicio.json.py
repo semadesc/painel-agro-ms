@@ -64,6 +64,27 @@ for cultura in ["Soja", "Milho"]:
     mapa[cultura] = {"safra": safra, "valores": valores}
 safras_siga = sorted({l["safra"] for l in municipios})
 
+# ---- SIGA-MS: uso e ocupação do solo (1ª e 2ª safra) para o mapa da página inicial ----
+uso = ler("aprosoja/uso_solo_municipios.csv")
+safras_uso = sorted({l["safra"] for l in uso})
+cods = sorted({l["cod_ibge"] for l in uso})
+pos = {c: i for i, c in enumerate(cods)}
+valores_uso = {}
+for l in uso:
+    chave = f'{l["safra"]}|{l["periodo"]}|{l["classe"]}'
+    valores_uso.setdefault(chave, [None] * len(cods))[pos[l["cod_ibge"]]] = num(l["area_ha"])
+# produção e produtividade de soja (1ª safra) e milho (2ª safra), nas mesmas safras
+producao_uso = {}
+for l in municipios:
+    if l["estimativa"] == "não" and l["safra"] in safras_uso and l["variavel"] in ("Produção", "Produtividade") and l["cod_ibge"] in pos:
+        chave = f'{l["safra"]}|{l["cultura"]}|{VAR[l["variavel"]]}'
+        producao_uso.setdefault(chave, [None] * len(cods))[pos[l["cod_ibge"]]] = num(l["valor"])
+# totais do estado publicados pelo SIGA-MS (soja e milho 2ª safra)
+estado_uso = {}
+for l in estado:
+    if l["estimativa"] == "não" and l["safra"] in safras_uso:
+        estado_uso.setdefault(f'{l["safra"]}|{l["cultura"]}', {})[VAR[l["variavel"]]] = num(l["valor"])
+
 # ---- Aprosoja/MS: preço de referência e custo ----
 indicadores = ler("aprosoja/custo_indicadores.csv")
 precos, custos = {}, {}
@@ -95,6 +116,7 @@ print(json.dumps({
     "gerado_em": datetime.now(ms).strftime("%d/%m/%Y"),
     "siga": {"ficha": ficha, "mapa": mapa, "primeira_safra": safras_siga[0] if safras_siga else None,
              "ultima_safra": safras_siga[-1] if safras_siga else None},
+    "uso": {"safras": safras_uso, "municipios": cods, "area": valores_uso, "producao": producao_uso, "estado": estado_uso},
     "precos": precos,
     "ultima_cotacao": ultima_cotacao,
     "custos": custos,

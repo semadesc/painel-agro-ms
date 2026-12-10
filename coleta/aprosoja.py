@@ -4,6 +4,7 @@ Fontes (arquivos de dados que os próprios painéis carregam):
   - produtividade (SIGA-MS): https://paineis.aprosojams.org.br/produtividade/dados.js
   - preço diário:            https://paineis.aprosojams.org.br/preco-diario/dados.json
   - custo de produção:       https://paineis.aprosojams.org.br/custo-producao/dados.json
+  - uso e ocupação do solo:  https://paineis.aprosojams.org.br/sigaweb/municipal.js (SIGA-WEB, licença CC BY-NC 4.0)
 
 Saída em data/aprosoja/:
   - siga_municipios.csv     safra, estimativa, cod_ibge, municipio, cultura, variavel, unidade, valor
@@ -13,7 +14,8 @@ Saída em data/aprosoja/:
   - custo_composicao.csv    cultura, safra, grupo, item, valor      (R$ por hectare)
   - custo_total.csv         cultura, safra, valor                   (R$ por hectare)
   - custo_indicadores.csv   cultura, safra, indicador, valor, unidade, referencia
-Preços e custos são acumulados: valores antigos que saírem do arquivo da fonte são mantidos.
+  - uso_solo_municipios.csv safra, periodo, cod_ibge, municipio, classe, area_ha (1ª e 2ª safra)
+Preços, custos e uso do solo são acumulados: valores antigos que saírem do arquivo da fonte são mantidos.
 Nenhum valor é recalculado; apenas a estrutura é convertida para tabela.
 """
 import csv
@@ -36,6 +38,9 @@ VARIAVEIS = {"area": ("Área plantada", "Hectares"),
 CULTURAS = {"soja": "Soja", "milho": "Milho"}
 # nomes abreviados usados pela fonte
 APELIDOS = {"guialopes": "guialopesdalaguna"}
+# nomes das classes de uso do solo no SIGA-WEB -> nomes exibidos (os mesmos da legenda do SIGA-WEB)
+CLASSES_USO = {"Cana-de-Açúcar": "Cana-de-açúcar", "Pasto": "Pastagem", "Remanescente": "Vegetação remanescente",
+               "Outros": "Outros usos"}
 
 
 def chave(nome):
@@ -180,12 +185,39 @@ def custo():
              ["cultura", "safra", "indicador"], indicadores)
 
 
+def uso_solo(cods):
+    print("[aprosoja] uso e ocupação do solo (SIGA-WEB)")
+    o = objetos_js(baixar("sigaweb/municipal.js"))
+    nomes = {cod: nome for nome, cod in nomes_por_codigo().items()}
+    linhas = []
+    for cod, d in o["MUNI"].items():
+        for periodo, chave_uso, chave_anos in [("1ª safra", "uso1", "anos1"), ("2ª safra", "uso2", "anos2")]:
+            anos = d.get(chave_anos) or []
+            for classe, valores in (d.get(chave_uso) or {}).items():
+                for safra, v in zip(anos, valores):
+                    if v is None:
+                        continue
+                    linhas.append({"safra": safra_curta(safra), "periodo": periodo, "cod_ibge": cod,
+                                   "municipio": nomes.get(cod, d.get("nome", "")), "classe": CLASSES_USO.get(classe, classe),
+                                   "area_ha": v})
+    if not linhas:
+        raise RuntimeError("municipal.js sem dados de uso do solo")
+    acumular("uso_solo_municipios.csv", ["safra", "periodo", "cod_ibge", "municipio", "classe", "area_ha"],
+             ["safra", "periodo", "cod_ibge", "classe"], linhas)
+
+
+def nomes_por_codigo():
+    geo = json.loads((RAIZ / "src" / "data" / "ms_municipios.json").read_text(encoding="utf-8"))
+    return {f["properties"]["name"]: str(f["properties"]["id"]) for f in geo["features"]}
+
+
 if __name__ == "__main__":
     SAIDA.mkdir(parents=True, exist_ok=True)
     cods = codigos()
-    partes = sys.argv[1:] or ["produtividade", "precos", "custo"]
+    partes = sys.argv[1:] or ["produtividade", "precos", "custo", "uso"]
     falhas = []
-    for parte, funcao in [("produtividade", lambda: produtividade(cods)), ("precos", lambda: precos(cods)), ("custo", custo)]:
+    for parte, funcao in [("produtividade", lambda: produtividade(cods)), ("precos", lambda: precos(cods)), ("custo", custo),
+                          ("uso", lambda: uso_solo(cods))]:
         if parte in partes:
             try:
                 funcao()

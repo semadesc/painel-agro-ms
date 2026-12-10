@@ -4,63 +4,85 @@ toc: false
 ---
 
 ```js
-import {mapaMS, segmentado, selecao, fmt, reais, porExtenso, dataBR, COR, RAMPA_VERDE, larguraColuna} from "./components/util.js";
+import {mapaMS, segmentado, selecao, fmt, reais, porExtenso, COR, RAMPA_VERDE, larguraColuna,
+  PERIODOS_USO, ROTULO_PERIODO, ORDEM_USO, grupoUso, nomeClasse, temProducao} from "./components/util.js";
 const geo = await FileAttachment("data/ms_municipios.json").json();
 const resumo = await FileAttachment("data/inicio.json").json();
-const municipios = geo.features.map((f) => ({nome: f.properties.name, cod: String(f.properties.id)})).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-const nomeDe = new Map(municipios.map((m) => [m.cod, m.nome]));
+const U = resumo.uso;
 const extenso = (v, unidade) => {
   const {numero, escala} = porExtenso(v);
   return html`<strong>${numero}</strong> ${escala ? `${escala}${escala === "mil" ? " " : " de "}${unidade}` : unidade}`;
 };
+const UNID = {"Área": "ha", "Produção": "t", "Produtividade": "sc/ha"};
+const CAMPO = {"Área": "area", "Produção": "producao", "Produtividade": "produtividade"};
 ```
 
 ```js
-const inConsulta = selecao(municipios, {rotulo: "Consultar município", valor: municipios.find((m) => m.nome === "Campo Grande"), formato: (m) => m.nome});
-const abrir = Object.assign(document.createElement("button"), {type: "button", className: "botao-primario", textContent: "Abrir consulta"});
-abrir.addEventListener("click", () => (location.href = `./municipio?municipio=${inConsulta.value.cod}`));
-const inCultura = segmentado(["Soja", "Milho"], {rotulo: "Cultura"});
-const cultura = Generators.input(inCultura);
-const inVariavel = segmentado(["Produção", "Área plantada", "Produtividade"], {rotulo: "Variável"});
-const variavel = Generators.input(inVariavel);
+const inSafra = selecao([...U.safras].reverse(), {rotulo: "Safra"});
+const safra = Generators.input(inSafra);
+const inPer = segmentado(PERIODOS_USO, {rotulo: "Período", formato: (p) => ROTULO_PERIODO[p]});
+const periodo = Generators.input(inPer);
 ```
 
 ```js
-const CAMPO = {"Área plantada": "area", "Produção": "producao", "Produtividade": "produtividade"};
-const UNID = {"Área plantada": "ha", "Produção": "t", "Produtividade": "sc/ha"};
-const dadosMapa = resumo.siga.mapa[cultura];
-const valores = new Map(Object.entries(dadosMapa?.valores ?? {}).map(([cod, v]) => [cod, {valor_num: v[CAMPO[variavel]] ?? null, localidade: nomeDe.get(cod)}]));
+const classes = ORDEM_USO[periodo].filter((c) => (U.area[`${safra}|${periodo}|${c}`] ?? []).some((v) => v > 0));
+const inClasse = selecao(classes, {rotulo: "Cultura ou uso do solo", valor: periodo === "1ª safra" ? "Soja" : "Milho",
+  formato: (c) => nomeClasse(c, periodo), grupo: grupoUso, largura: "230px"});
+const classe = Generators.input(inClasse);
+```
+
+```js
+const comProducao = temProducao(classe, periodo);
+const inVar = segmentado(comProducao ? ["Área", "Produção", "Produtividade"] : ["Área"], {rotulo: "Variável"});
+const variavel = Generators.input(inVar);
+```
+
+```js
+const nome = nomeClasse(classe, periodo);
+const serieMun = variavel === "Área" ? U.area[`${safra}|${periodo}|${classe}`] ?? [] : U.producao[`${safra}|${classe}|${CAMPO[variavel]}`] ?? [];
+const valores = new Map(U.municipios.map((cod, i) => [cod, {valor_num: serieMun[i] ?? null}]));
+const publicado = comProducao ? U.estado[`${safra}|${classe}`]?.[CAMPO[variavel]] ?? null : null;
+const somaArea = variavel === "Área" ? serieMun.reduce((a, v) => a + (v ?? 0), 0) : null;
+const totalEstado = publicado ?? somaArea;
 const mapaInicio = mapaMS(geo, valores, {
-  largura: larguraColuna(width, 6 / 11, {lacuna: 32}), rampa: RAMPA_VERDE, unidade: UNID[variavel],
+  largura: larguraColuna(width, 8 / 12, {lacuna: 0, desconto: 42}), rampa: RAMPA_VERDE, unidade: UNID[variavel],
   aoClicar: (cod) => (location.href = `./municipio?municipio=${cod}`),
-  descricao: `Mapa de ${cultura.toLowerCase()}, ${variavel.toLowerCase()} por município, safra ${dadosMapa?.safra}, segundo o SIGA-MS`
+  descricao: `Mapa de ${nome.toLowerCase()}, ${variavel.toLowerCase()} por município, ${ROTULO_PERIODO[periodo]} da safra ${safra}, segundo o SIGA-MS`
 });
 ```
 
-<section class="inicio-hero">
-  <div class="inicio-texto">
-    <h1>Painel Agropecuário <span class="nao-quebrar">de Mato Grosso do Sul</span></h1>
-    <p class="lead">Consulte por município e por safra os dados de produção, preços e custos da agropecuária do estado, veja os mapas e baixe os arquivos.</p>
-    <div class="consulta">${inConsulta}${abrir}</div>
-  </div>
-  <figure class="inicio-mapa">
-    <div class="painel-cab">
-      <div><h3>${cultura}, ${variavel.toLowerCase()}</h3><p class="painel-sub" style="margin:0">Safra ${dadosMapa?.safra ?? ""} segundo o SIGA-MS. Clique em um município para abrir a consulta.</p></div>
+<section class="inicio-topo">
+  <h1>Painel Agropecuário <span class="nao-quebrar">de Mato Grosso do Sul</span></h1>
+  <p class="lead">Consulte por município e por safra os dados de produção, uso do solo, preços e custos da agropecuária do estado, veja os mapas e baixe os arquivos.</p>
+</section>
+
+<section class="explorador">
+  <div class="explorador-controles">
+    ${inSafra}${inPer}${inClasse}${inVar}
+    <div class="explorador-total">
+      <span class="figura-rotulo">Mato Grosso do Sul</span>
+      <span class="figura-valor">${totalEstado != null ? extenso(totalEstado, UNID[variavel]) : html`<strong>sem dado</strong>`}</span>
+      <span class="figura-nota">${publicado != null ? "Total do estado publicado pelo SIGA-MS" : "Soma das áreas dos municípios"}</span>
     </div>
-    <div class="filtros" style="margin:10px 0 8px; padding:10px 12px">${inCultura}${inVariavel}</div>
+    ${comProducao ? "" : html`<p class="nota">Para esta cultura ou uso, o SIGA-MS levanta a área.</p>`}
+  </div>
+  <figure class="explorador-mapa">
+    <h3>${nome}: ${variavel.toLowerCase()} por município</h3>
+    <p class="painel-sub">${ROTULO_PERIODO[periodo]}, safra ${safra}. Clique em um município para abrir a consulta completa.</p>
     ${mapaInicio}
+    <figcaption>Fonte: SIGA-MS (Aprosoja/MS).</figcaption>
   </figure>
 </section>
 
-## A safra em números
+## Soja e milho em números
 
-<p class="nota" style="margin-top:-0.25rem">Totais de Mato Grosso do Sul publicados pelo SIGA-MS. A coluna marcada em amarelo é a estimativa da safra em curso.</p>
+<p class="nota" style="margin-top:-0.25rem">Totais de Mato Grosso do Sul publicados pelo SIGA-MS. Soja de 1ª safra e milho de 2ª safra. A coluna marcada em amarelo é a estimativa da safra em curso.</p>
 
 ```js
 const ficha = resumo.siga.ficha;
 const celula = (v, unidade) => (v == null ? html`<td>sem dado</td>` : html`<td>${extenso(v, unidade)}</td>`);
 display(html`<div class="ficha-rolagem"><table class="ficha">
-  <thead><tr><th></th>${ficha.map((c) => html`<th><span>${c.cultura}</span>Safra ${c.safra}${c.estimativa ? html` <em>estimativa</em>` : ""}</th>`)}</tr></thead>
+  <thead><tr><th></th>${ficha.map((c) => html`<th><span>${c.cultura === "Milho" ? "Milho 2ª safra" : c.cultura}</span>Safra ${c.safra}${c.estimativa ? html` <em>estimativa</em>` : ""}</th>`)}</tr></thead>
   <tbody>
     <tr><th>Área plantada</th>${ficha.map((c) => celula(c.area, "ha"))}</tr>
     <tr><th>Produção</th>${ficha.map((c) => celula(c.producao, "t"))}</tr>
@@ -72,11 +94,17 @@ display(html`<div class="ficha-rolagem"><table class="ficha">
 ## SIGA-MS e Aprosoja/MS
 
 <div class="principais">
+  <a class="entrada" href="./uso-solo">
+    <h3>Uso e ocupação do solo</h3>
+    <p>Área de cada cultura e uso do solo por município, na 1ª e na 2ª safra: soja, milho, sorgo, milheto, algodão, cana, florestas plantadas, pastagem e vegetação.</p>
+    <span class="entrada-dado"><strong>${U.safras[0]} a ${U.safras.at(-1)}</strong>safras disponíveis</span>
+    <span class="entrada-abrir">Abrir o uso do solo</span>
+  </a>
   <a class="entrada" href="./siga">
-    <h3>Safra de soja e milho por município</h3>
-    <p>Área plantada, produção e produtividade dos 79 municípios, safra a safra, com mapa, ranking e série histórica.</p>
+    <h3>Produção de soja e milho</h3>
+    <p>Área plantada, produção e produtividade de soja e de milho 2ª safra nos 79 municípios, safra a safra.</p>
     <span class="entrada-dado"><strong>${resumo.siga.primeira_safra} a ${resumo.siga.ultima_safra}</strong>safras disponíveis</span>
-    <span class="entrada-abrir">Abrir a safra por município</span>
+    <span class="entrada-abrir">Abrir a produção por município</span>
   </a>
   <a class="entrada" href="./precos">
     <h3>Preços de soja e milho</h3>
@@ -106,4 +134,4 @@ display(html`<div class="ficha-rolagem"><table class="ficha">
   </tbody>
 </table>
 
-<p class="fonte">Atualização automática: produção toda segunda-feira; preços e custo de produção, diariamente. Resumo montado em ${resumo.gerado_em}. <a href="./dados">Ver todos os downloads e fontes</a></p>
+<p class="fonte">Atualização automática: produção e uso do solo toda segunda-feira; preços e custo de produção, diariamente. Resumo montado em ${resumo.gerado_em}. <a href="./dados">Ver todos os downloads e fontes</a></p>

@@ -5,10 +5,11 @@ toc: false
 
 ```js
 import {mapaMS, selecao, figuras, tabela, colunasTempo, legenda, botao, baixarCSV, consulta, inteiro,
-  fmt, reais, dataBR, slug, COR, RAMPA_VERDE, larguraColuna} from "./components/util.js";
+  fmt, reais, dataBR, slug, COR, RAMPA_VERDE, ORDEM_USO, ROTULO_PERIODO, nomeClasse, larguraColuna} from "./components/util.js";
 const geo = await FileAttachment("data/ms_municipios.json").json();
 const db = await DuckDBClient.of({
   siga: inteiro(FileAttachment("data/siga_municipios.parquet")),
+  uso: inteiro(FileAttachment("data/uso_solo.parquet")),
   precos: inteiro(FileAttachment("data/precos_medias.parquet")),
   pam: inteiro(FileAttachment("data/pam.parquet")),
   rebanhos: inteiro(FileAttachment("data/ppm_rebanhos.parquet")),
@@ -20,12 +21,13 @@ const inicial = municipios.find((m) => m.cod === pedido || m.nome === pedido) ??
 const anoPam = (await consulta(db, `select max(periodo) as p from pam`))[0].p;
 const anoPpm = (await consulta(db, `select max(periodo) as p from rebanhos`))[0].p;
 const anoPevs = (await consulta(db, `select max(periodo) as p from floresta`))[0].p;
+const safraUso = (await consulta(db, `select max(safra) as s from uso`))[0].s;
 ```
 
 <header class="pagina-topo">
   <span class="selo">Fontes: SIGA-MS, Aprosoja/MS e IBGE</span>
   <h1>Consulta por município</h1>
-  <p class="lead">Escolha um município para ver, numa só página, a safra de soja e milho segundo o SIGA-MS e os dados do IBGE sobre lavouras, rebanhos e florestas plantadas.</p>
+  <p class="lead">Escolha um município para ver, numa só página, a produção de soja e de milho 2ª safra e o uso do solo segundo o SIGA-MS, e os dados do IBGE sobre lavouras, rebanhos e florestas plantadas.</p>
 </header>
 
 ```js
@@ -69,16 +71,16 @@ const precoPraca = await consulta(db, `select produto, preco, data from precos w
       {rotulo: "Soja, produtividade", valor: recente?.soja_produtividade ?? null, unidade: "sc/ha"}
     ])}
     ${figuras([
-      {rotulo: "Milho, área plantada", valor: recente?.milho_area ?? null, unidade: "ha", ativo: true},
-      {rotulo: "Milho, produção", valor: recente?.milho_producao ?? null, unidade: "t"},
-      {rotulo: "Milho, produtividade", valor: recente?.milho_produtividade ?? null, unidade: "sc/ha"}
+      {rotulo: "Milho 2ª safra, área plantada", valor: recente?.milho_area ?? null, unidade: "ha", ativo: true},
+      {rotulo: "Milho 2ª safra, produção", valor: recente?.milho_producao ?? null, unidade: "t"},
+      {rotulo: "Milho 2ª safra, produtividade", valor: recente?.milho_produtividade ?? null, unidade: "sc/ha"}
     ])}
     ${estimativa ? html`<p class="nota">Estimativa do SIGA-MS para a safra ${estimativa.safra}: soja com ${fmt(estimativa.soja_area)} ha plantados${estimativa.soja_producao != null ? html`, ${fmt(estimativa.soja_producao)} t e ${fmt(estimativa.soja_produtividade)} sc/ha` : ""}.</p>` : ""}
     ${precoPraca.length ? html`<p class="nota">${mun.nome} é praça de preço da Aprosoja/MS. Média das fontes em ${dataBR(precoPraca[0].data)}: ${precoPraca.map((d) => `${d.produto.toLowerCase()} ${reais(d.preco)} por saca`).join(", ")}. <a href="./precos">Ver a série de preços</a></p>` : ""}
   </section>
 </div>
 
-## Soja e milho no SIGA-MS
+## Produção de soja e milho
 
 ```js
 const largMetade = larguraColuna(width, 1 / 2);
@@ -95,9 +97,9 @@ const estimado = (d) => d.estimativa;
     ${serieSoja.length ? colunasTempo(serieSoja, {x: "periodo", y: "soja_producao", largura: largMetade, altura: 250, cor: COR.verde, unidade: "t", destacar: estimado, rotuloX: (s) => s.replace(" (estimativa)", " (est.)")}) : html`<p class="nota">Sem produção de soja publicada pelo SIGA-MS.</p>`}
   </section>
   <section class="painel">
-    <h3>Milho: produção por safra</h3>
+    <h3>Milho 2ª safra: produção por safra</h3>
     <p class="painel-sub">Toneladas.</p>
-    ${serieMilho.length ? colunasTempo(serieMilho, {x: "periodo", y: "milho_producao", largura: largMetade, altura: 250, cor: COR.verde, unidade: "t"}) : html`<p class="nota">Sem produção de milho publicada pelo SIGA-MS.</p>`}
+    ${serieMilho.length ? colunasTempo(serieMilho, {x: "periodo", y: "milho_producao", largura: largMetade, altura: 250, cor: COR.verde, unidade: "t"}) : html`<p class="nota">Sem produção de milho 2ª safra publicada pelo SIGA-MS.</p>`}
   </section>
 </div>
 
@@ -108,12 +110,36 @@ const estimado = (d) => d.estimativa;
     {campo: "safraRotulo", titulo: "Safra"},
     {campo: "soja_area", titulo: "Soja, área", numero: true, formato: fmt}, {campo: "soja_producao", titulo: "Soja, produção", numero: true, formato: fmt},
     {campo: "soja_produtividade", titulo: "Soja, produtividade", numero: true, formato: fmt},
-    {campo: "milho_area", titulo: "Milho, área", numero: true, formato: fmt}, {campo: "milho_producao", titulo: "Milho, produção", numero: true, formato: fmt},
-    {campo: "milho_produtividade", titulo: "Milho, produtividade", numero: true, formato: fmt}
+    {campo: "milho_area", titulo: "Milho 2ª, área", numero: true, formato: fmt}, {campo: "milho_producao", titulo: "Milho 2ª, produção", numero: true, formato: fmt},
+    {campo: "milho_produtividade", titulo: "Milho 2ª, produtividade", numero: true, formato: fmt}
   ], ordem: {campo: "safraRotulo", sentido: -1}, alturaMax: 520})}
 </section>
 
-<p class="fonte">Fonte: Aprosoja/MS, SIGA-MS. <a href="./siga">Abrir a safra de soja e milho de todos os municípios</a></p>
+<p class="fonte">Fonte: Aprosoja/MS, SIGA-MS. <a href="./siga">Abrir a produção de soja e milho de todos os municípios</a></p>
+
+## Uso e ocupação do solo
+
+```js
+const usoMun = await consulta(db, `select periodo, classe, area_ha from uso where cod_ibge = ? and safra = ? and area_ha > 0`, [mun.cod, safraUso]);
+const tabelaUso = (periodo) => usoMun.filter((d) => d.periodo === periodo)
+  .sort((a, b) => ORDEM_USO[periodo].indexOf(a.classe) - ORDEM_USO[periodo].indexOf(b.classe))
+  .map((d) => ({...d, nome: nomeClasse(d.classe, periodo)}));
+```
+
+<div class="colunas-iguais">
+  <section class="painel">
+    <h3>${ROTULO_PERIODO["1ª safra"]}, safra ${safraUso}</h3>
+    <p class="painel-sub">Área de cada cultura e uso do solo no município, em hectares.</p>
+    ${tabela(tabelaUso("1ª safra"), {colunas: [{campo: "nome", titulo: "Cultura ou uso"}, {campo: "area_ha", titulo: "Área (ha)", numero: true, formato: (v) => fmt(Math.round(v))}], alturaMax: 420, vazio: "Sem área mapeada."})}
+  </section>
+  <section class="painel">
+    <h3>${ROTULO_PERIODO["2ª safra"]}, safra ${safraUso}</h3>
+    <p class="painel-sub">Área de cada cultura e uso do solo no município, em hectares.</p>
+    ${tabela(tabelaUso("2ª safra"), {colunas: [{campo: "nome", titulo: "Cultura ou uso"}, {campo: "area_ha", titulo: "Área (ha)", numero: true, formato: (v) => fmt(Math.round(v))}], alturaMax: 420, vazio: "Sem área mapeada."})}
+  </section>
+</div>
+
+<p class="fonte">Fonte: SIGA-MS (Aprosoja/MS), uso e ocupação do solo, licença CC BY-NC 4.0. <a href="./uso-solo">Abrir o uso do solo de todos os municípios</a></p>
 
 <h2 class="h2-azul">Dados do IBGE</h2>
 
@@ -157,8 +183,12 @@ const florestas = await consulta(db, `select categoria as especie, valor_num as 
   ${botao("SIGA-MS do município (CSV)", () => baixarCSV(siga.map((d) => ({...d, municipio: mun.nome, cod_ibge: mun.cod, estimativa: d.estimativa ? "sim" : "não"})), [
     {campo: "municipio", titulo: "Município"}, {campo: "cod_ibge", titulo: "Código IBGE"}, {campo: "safra", titulo: "Safra"}, {campo: "estimativa", titulo: "Estimativa"},
     {campo: "soja_area", titulo: "Soja, área plantada (ha)"}, {campo: "soja_producao", titulo: "Soja, produção (t)"}, {campo: "soja_produtividade", titulo: "Soja, produtividade (sc/ha)"},
-    {campo: "milho_area", titulo: "Milho, área plantada (ha)"}, {campo: "milho_producao", titulo: "Milho, produção (t)"}, {campo: "milho_produtividade", titulo: "Milho, produtividade (sc/ha)"}
+    {campo: "milho_area", titulo: "Milho 2ª safra, área plantada (ha)"}, {campo: "milho_producao", titulo: "Milho 2ª safra, produção (t)"}, {campo: "milho_produtividade", titulo: "Milho 2ª safra, produtividade (sc/ha)"}
   ], `siga_${slug(mun.nome)}.csv`))}
+  ${botao(`Uso do solo ${safraUso} (CSV)`, () => baixarCSV(usoMun.map((d) => ({...d, municipio: mun.nome, cod_ibge: mun.cod, safra: safraUso})), [
+    {campo: "municipio", titulo: "Município"}, {campo: "cod_ibge", titulo: "Código IBGE"}, {campo: "safra", titulo: "Safra"}, {campo: "periodo", titulo: "Período"},
+    {campo: "classe", titulo: "Cultura ou uso do solo"}, {campo: "area_ha", titulo: "Área (ha)"}
+  ], `uso_solo_${slug(mun.nome)}_${slug(safraUso)}.csv`))}
   ${botao(`Lavouras ${anoPam} (CSV)`, () => baixarCSV(lavouras.map((d) => ({...d, municipio: mun.nome, ano: anoPam})), [
     {campo: "municipio", titulo: "Município"}, {campo: "ano", titulo: "Ano"}, {campo: "produto", titulo: "Produto"}, {campo: "area", titulo: "Área colhida (ha)"},
     {campo: "quantidade", titulo: "Quantidade produzida"}, {campo: "unidade", titulo: "Unidade da quantidade"}, {campo: "valor_producao", titulo: "Valor da produção (mil R$)"}

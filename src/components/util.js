@@ -124,15 +124,27 @@ export function segmentado(opcoes, {rotulo, valor, formato = String} = {}) {
 }
 
 // Lista de seleção com rótulo acima, no padrão visual do painel. Funciona com Generators.input.
-export function selecao(opcoes, {rotulo, valor, formato = String, largura} = {}) {
+export function selecao(opcoes, {rotulo, valor, formato = String, largura, grupo = null} = {}) {
   const raiz = el("label", "selecao");
   if (rotulo) raiz.append(el("span", "controle-rotulo", rotulo));
   const s = el("select");
   if (largura) s.style.minWidth = largura;
+  const grupos = new Map();
   opcoes.forEach((op, i) => {
     const o = el("option", null, formato(op));
     o.value = String(i);
-    s.append(o);
+    if (grupo) {
+      const g = grupo(op);
+      if (!grupos.has(g)) {
+        const og = el("optgroup");
+        og.label = g;
+        grupos.set(g, og);
+        s.append(og);
+      }
+      grupos.get(g).append(o);
+    } else {
+      s.append(o);
+    }
   });
   raiz.append(s);
   const definir = (i) => {
@@ -619,3 +631,20 @@ export async function baixarPNG(figura, nome, opcoes = {}) {
   URL.revokeObjectURL(url);
   await new Promise((ok) => canvas.toBlob((b) => (salvar(b, nome), ok()), "image/png"));
 }
+
+// ---------------------------------------------------------------- uso e ocupação do solo (SIGA-MS)
+export const PERIODOS_USO = ["1ª safra", "2ª safra"];
+export const ROTULO_PERIODO = {"1ª safra": "1ª safra (verão)", "2ª safra": "2ª safra (inverno)"};
+// ordem de exibição das classes, como na legenda do SIGA-WEB
+export const ORDEM_USO = {
+  "1ª safra": ["Soja", "Milho", "Algodão", "Cana-de-açúcar", "Eucalipto", "Pinus", "Seringueira", "Pastagem", "Vegetação remanescente", "Outros usos"],
+  "2ª safra": ["Milho", "Sorgo", "Milheto", "Algodão", "Mandioca", "Soja", "Cana-de-açúcar", "Eucalipto", "Pinus", "Seringueira", "Pastagem", "Vegetação remanescente", "Outros usos"]
+};
+export const grupoUso = (c) =>
+  ["Eucalipto", "Pinus", "Seringueira"].includes(c) ? "Florestas plantadas"
+  : ["Pastagem", "Vegetação remanescente", "Outros usos"].includes(c) ? "Outras coberturas do solo" : "Lavouras";
+// nome da classe com a safra quando ela existe nas duas (milho e soja)
+export const nomeClasse = (classe, periodo) =>
+  ["Milho", "Soja"].includes(classe) && !(classe === "Soja" && periodo === "1ª safra") ? `${classe} ${periodo}` : classe;
+// soja (1ª safra) e milho (2ª safra) têm também produção e produtividade no SIGA-MS
+export const temProducao = (classe, periodo) => (classe === "Soja" && periodo === "1ª safra") || (classe === "Milho" && periodo === "2ª safra");
