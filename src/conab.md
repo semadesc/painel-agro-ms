@@ -91,4 +91,4 @@ const nomeBase = `conab_${slug(conjunto.nome)}_${slug(produto)}_${slug(safra)}${
   <div class="botoes">${botao("Baixar esta tabela (CSV)", () => baixarCSV(linhas, colunasCSV, `${nomeBase}.csv`))}${botao("Baixar o conjunto completo (CSV)", async () => baixarCSV([...await consulta(db, `select * from ${T} order by produto, ano_agricola`)], colunasCSV, `conab_${slug(conjunto.nome)}_completo.csv`))}</div>
 </div>
 
-<p class="fonte">Fonte: CONAB, Portal de Informações Agropecuárias (arquivos de dados de safra), filtrados para MS. Área em mil hectares, produção em mil toneladas, produtividade em toneladas por hectare.</p>
+<p class="fonte">Fonte: CONAB, Portal de Informações Agropecuárias (arquivos de dados de safra), filtrados para MS. Área em mil hectares, produção em mil toneladas, produtividade em toneladas por hectare. <a href="https://portaldeinformacoes.conab.gov.br/" target="_blank" rel="noopener">Acessar o portal da CONAB</a></p>

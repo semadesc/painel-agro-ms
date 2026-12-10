@@ -58,4 +58,4 @@ const nomeBase = `lspa_${slug(produto)}_${slug(variavel)}`;
   <div class="botoes">${botao("Baixar esta tabela (CSV)", () => baixarCSV(linhas, colunasCSV, `${nomeBase}_${ano}.csv`))}${botao("Baixar todos os anos (CSV)", async () => baixarCSV([...await consulta(db, `select * from lspa where categoria = ? and variavel = ? order by periodo`, [produto, variavel])], colunasCSV, `${nomeBase}_todos.csv`))}</div>
 </div>
 
-<p class="fonte">Fonte: IBGE, Levantamento Sistemático da Produção Agrícola (LSPA), tabela SIDRA 6588.</p>
+<p class="fonte">Fonte: IBGE, Levantamento Sistemático da Produção Agrícola (LSPA), tabela SIDRA 6588. <a href="https://sidra.ibge.gov.br/tabela/6588" target="_blank" rel="noopener">Ver tabela no SIDRA</a></p>

@@ -10,7 +10,7 @@ title: Florestas plantadas
 import {mapaMunicipal, baixarCSV, baixarSVG, baixarPNG, botao, fmt, slug, consulta, inteiro} from "./components/util.js";
 const geo = await FileAttachment("data/ms_municipios.json").json();
 const db = await DuckDBClient.of({area: inteiro(FileAttachment("data/pevs_area.parquet")), producao: inteiro(FileAttachment("data/pevs_producao.parquet"))});
-const CONJUNTOS = [{"tabela": "area", "nome": "Área de florestas plantadas", "pesquisa": "Produção da Extração Vegetal e da Silvicultura (PEVS)", "sidra": 5930, "categoria": "Espécie florestal", "padraoCat": "Eucalipto", "padraoVar": "Área total existente em 31/12 dos efetivos da silvicultura", "sigilo": true, "fonte": "Fonte: IBGE, Produção da Extração Vegetal e da Silvicultura (PEVS), tabela SIDRA 5930. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."}, {"tabela": "producao", "nome": "Produção da silvicultura", "pesquisa": "Produção da Extração Vegetal e da Silvicultura (PEVS)", "sidra": 291, "categoria": "Produto", "padraoCat": "1.3 - Madeira em tora", "padraoVar": "Quantidade produzida na silvicultura", "sigilo": true, "fonte": "Fonte: IBGE, Produção da Extração Vegetal e da Silvicultura (PEVS), tabela SIDRA 291. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."}];
+const CONJUNTOS = [{"tabela": "area", "nome": "Área de florestas plantadas", "pesquisa": "Produção da Extração Vegetal e da Silvicultura (PEVS)", "sidra": 5930, "link": "https://sidra.ibge.gov.br/tabela/5930", "rotuloLink": "Ver tabela no SIDRA", "categoria": "Espécie florestal", "padraoCat": "Eucalipto", "padraoVar": "Área total existente em 31/12 dos efetivos da silvicultura", "sigilo": true, "fonte": "Fonte: IBGE, Produção da Extração Vegetal e da Silvicultura (PEVS), tabela SIDRA 5930. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."}, {"tabela": "producao", "nome": "Produção da silvicultura", "pesquisa": "Produção da Extração Vegetal e da Silvicultura (PEVS)", "sidra": 291, "link": "https://sidra.ibge.gov.br/tabela/291", "rotuloLink": "Ver tabela no SIDRA", "categoria": "Produto", "padraoCat": "1.3 - Madeira em tora", "padraoVar": "Quantidade produzida na silvicultura", "sigilo": true, "fonte": "Fonte: IBGE, Produção da Extração Vegetal e da Silvicultura (PEVS), tabela SIDRA 291. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."}];
 ```
 
 ```js
@@ -98,4 +98,4 @@ const serie = [...await consulta(db, `select localidade, cod_ibge, periodo, vari
   <div class="botoes">${botao("Baixar série do município (CSV)", () => baixarCSV(serie, colunasCSV, `${nomeBase}_${slug(municipio)}.csv`))}</div>
 </div>
 
-<p class="fonte">${conjunto.fonte}</p>
+<p class="fonte">${conjunto.fonte} <a href="${conjunto.link}" target="_blank" rel="noopener">${conjunto.rotuloLink}</a></p>

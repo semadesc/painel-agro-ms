@@ -50,9 +50,9 @@ display(html`<table class="tabela-dados">
 
 ## Fontes
 
-- **IBGE**, Sistema IBGE de Recuperação Automática (SIDRA), API de agregados: PAM, PPM, PEVS e LSPA.
-- **CONAB**, Portal de Informações Agropecuárias, arquivos de dados de safra de grãos e de cana-de-açúcar.
-- **Aprosoja/MS**, painéis de produtividade (SIGA-MS) e de preço diário, com autorização da entidade.
+- **IBGE**, [Sistema IBGE de Recuperação Automática (SIDRA)](https://sidra.ibge.gov.br/), API de agregados: PAM, PPM, PEVS e LSPA.
+- **CONAB**, [Portal de Informações Agropecuárias](https://portaldeinformacoes.conab.gov.br/), arquivos de dados de safra de grãos e de cana-de-açúcar.
+- **Aprosoja/MS**, painéis de [produtividade (SIGA-MS)](https://paineis.aprosojams.org.br/produtividade/) e de [preço diário](https://paineis.aprosojams.org.br/preco-diario/), com autorização da entidade.
 - Malha municipal: IBGE.
 
 ## Como os dados são apresentados

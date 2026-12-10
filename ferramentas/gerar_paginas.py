@@ -13,7 +13,7 @@ PAGINAS = {
         "intro": "Área plantada, área colhida, quantidade produzida, rendimento médio e valor da produção das lavouras temporárias e permanentes, por município de Mato Grosso do Sul.",
         "anexos": {"pam": "data/pam.parquet"},
         "conjuntos": [
-            {"tabela": "pam", "nome": "Lavouras temporárias e permanentes", "pesquisa": "Produção Agrícola Municipal (PAM)", "sidra": 5457,
+            {"tabela": "pam", "nome": "Lavouras temporárias e permanentes", "pesquisa": "Produção Agrícola Municipal (PAM)", "sidra": 5457, "link": "https://sidra.ibge.gov.br/tabela/5457", "rotuloLink": "Ver tabela no SIDRA",
              "categoria": "Produto", "padraoCat": "Soja (em grão)", "padraoVar": "Quantidade produzida", "sigilo": True,
              "fonte": "Fonte: IBGE, Produção Agrícola Municipal (PAM), tabela SIDRA 5457. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."},
         ],
@@ -23,10 +23,10 @@ PAGINAS = {
         "intro": "Efetivo dos rebanhos e produção de origem animal (leite, ovos, mel e outros), por município de Mato Grosso do Sul.",
         "anexos": {"rebanhos": "data/ppm_rebanhos.parquet", "origem": "data/ppm_origem_animal.parquet"},
         "conjuntos": [
-            {"tabela": "rebanhos", "nome": "Efetivo dos rebanhos", "pesquisa": "Pesquisa da Pecuária Municipal (PPM)", "sidra": 3939,
+            {"tabela": "rebanhos", "nome": "Efetivo dos rebanhos", "pesquisa": "Pesquisa da Pecuária Municipal (PPM)", "sidra": 3939, "link": "https://sidra.ibge.gov.br/tabela/3939", "rotuloLink": "Ver tabela no SIDRA",
              "categoria": "Tipo de rebanho", "padraoCat": "Bovino", "padraoVar": "Efetivo dos rebanhos", "sigilo": True,
              "fonte": "Fonte: IBGE, Pesquisa da Pecuária Municipal (PPM), tabela SIDRA 3939. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."},
-            {"tabela": "origem", "nome": "Produção de origem animal", "pesquisa": "Pesquisa da Pecuária Municipal (PPM)", "sidra": 74,
+            {"tabela": "origem", "nome": "Produção de origem animal", "pesquisa": "Pesquisa da Pecuária Municipal (PPM)", "sidra": 74, "link": "https://sidra.ibge.gov.br/tabela/74", "rotuloLink": "Ver tabela no SIDRA",
              "categoria": "Produto", "padraoCat": "Leite", "padraoVar": "Produção de origem animal", "sigilo": True,
              "fonte": "Fonte: IBGE, Pesquisa da Pecuária Municipal (PPM), tabela SIDRA 74. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."},
         ],
@@ -36,10 +36,10 @@ PAGINAS = {
         "intro": "Área de florestas plantadas por espécie e produção da silvicultura (madeira, carvão, lenha e outros), por município de Mato Grosso do Sul.",
         "anexos": {"area": "data/pevs_area.parquet", "producao": "data/pevs_producao.parquet"},
         "conjuntos": [
-            {"tabela": "area", "nome": "Área de florestas plantadas", "pesquisa": "Produção da Extração Vegetal e da Silvicultura (PEVS)", "sidra": 5930,
+            {"tabela": "area", "nome": "Área de florestas plantadas", "pesquisa": "Produção da Extração Vegetal e da Silvicultura (PEVS)", "sidra": 5930, "link": "https://sidra.ibge.gov.br/tabela/5930", "rotuloLink": "Ver tabela no SIDRA",
              "categoria": "Espécie florestal", "padraoCat": "Eucalipto", "padraoVar": "Área total existente em 31/12 dos efetivos da silvicultura", "sigilo": True,
              "fonte": "Fonte: IBGE, Produção da Extração Vegetal e da Silvicultura (PEVS), tabela SIDRA 5930. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."},
-            {"tabela": "producao", "nome": "Produção da silvicultura", "pesquisa": "Produção da Extração Vegetal e da Silvicultura (PEVS)", "sidra": 291,
+            {"tabela": "producao", "nome": "Produção da silvicultura", "pesquisa": "Produção da Extração Vegetal e da Silvicultura (PEVS)", "sidra": 291, "link": "https://sidra.ibge.gov.br/tabela/291", "rotuloLink": "Ver tabela no SIDRA",
              "categoria": "Produto", "padraoCat": "1.3 - Madeira em tora", "padraoVar": "Quantidade produzida na silvicultura", "sigilo": True,
              "fonte": "Fonte: IBGE, Produção da Extração Vegetal e da Silvicultura (PEVS), tabela SIDRA 291. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."},
         ],
@@ -51,8 +51,8 @@ PAGINAS = {
         "anexos": {"siga": "data/siga_municipios.parquet"},
         "conjuntos": [
             {"tabela": "siga", "nome": "Soja e milho", "categoria": "Cultura", "padraoCat": "Soja", "padraoVar": "Produção",
-             "rotuloPeriodo": "Safra", "sigilo": False,
-             "fonte": "Fonte: Aprosoja/MS, SIGA-MS, painel de produtividade (paineis.aprosojams.org.br/produtividade). Ausência de registro indica dado não publicado pela fonte."},
+             "rotuloPeriodo": "Safra", "sigilo": False, "link": "https://paineis.aprosojams.org.br/produtividade/", "rotuloLink": "Acessar o painel da Aprosoja/MS",
+             "fonte": "Fonte: Aprosoja/MS, SIGA-MS, painel de produtividade. Ausência de registro indica dado não publicado pela fonte."},
         ],
     },
 }
@@ -157,7 +157,7 @@ const serie = [...await consulta(db, `select localidade, cod_ibge, periodo, vari
   <div class="botoes">${botao("Baixar série do município (CSV)", () => baixarCSV(serie, colunasCSV, `${nomeBase}_${slug(municipio)}.csv`))}</div>
 </div>
 
-<p class="fonte">${conjunto.fonte}</p>
+<p class="fonte">${conjunto.fonte} <a href="${conjunto.link}" target="_blank" rel="noopener">${conjunto.rotuloLink}</a></p>
 '''
 
 

@@ -87,4 +87,4 @@ const colunasFontes = [{campo: "data", titulo: "Data"}, {campo: "praca", titulo:
   <div class="botoes">${botao("Baixar cotações do dia (CSV)", () => baixarCSV(cot.map((d) => ({...d, data: dia, produto})), colunasFontes, `cotacoes_${slug(produto)}_${dia}.csv`))}${botao("Baixar todas as cotações por fonte (CSV)", async () => baixarCSV([...await consulta(db, `select * from fontes order by data, praca, produto, fonte`)], colunasFontes, `precos_por_fonte.csv`))}</div>
 </div>
 
-<p class="fonte">Fonte: Aprosoja/MS, painel de preço diário (paineis.aprosojams.org.br/preco-diario). Médias disponíveis desde março de 2024; cotações por fonte desde maio de 2026. Valores em moeda corrente, sem correção.</p>
+<p class="fonte">Fonte: Aprosoja/MS, painel de preço diário. Médias disponíveis desde março de 2024; cotações por fonte desde maio de 2026. Valores em moeda corrente, sem correção. <a href="https://paineis.aprosojams.org.br/preco-diario/" target="_blank" rel="noopener">Acessar o painel da Aprosoja/MS</a></p>

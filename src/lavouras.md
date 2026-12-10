@@ -10,7 +10,7 @@ title: Lavouras
 import {mapaMunicipal, baixarCSV, baixarSVG, baixarPNG, botao, fmt, slug, consulta, inteiro} from "./components/util.js";
 const geo = await FileAttachment("data/ms_municipios.json").json();
 const db = await DuckDBClient.of({pam: inteiro(FileAttachment("data/pam.parquet"))});
-const CONJUNTOS = [{"tabela": "pam", "nome": "Lavouras temporárias e permanentes", "pesquisa": "Produção Agrícola Municipal (PAM)", "sidra": 5457, "categoria": "Produto", "padraoCat": "Soja (em grão)", "padraoVar": "Quantidade produzida", "sigilo": true, "fonte": "Fonte: IBGE, Produção Agrícola Municipal (PAM), tabela SIDRA 5457. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."}];
+const CONJUNTOS = [{"tabela": "pam", "nome": "Lavouras temporárias e permanentes", "pesquisa": "Produção Agrícola Municipal (PAM)", "sidra": 5457, "link": "https://sidra.ibge.gov.br/tabela/5457", "rotuloLink": "Ver tabela no SIDRA", "categoria": "Produto", "padraoCat": "Soja (em grão)", "padraoVar": "Quantidade produzida", "sigilo": true, "fonte": "Fonte: IBGE, Produção Agrícola Municipal (PAM), tabela SIDRA 5457. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."}];
 ```
 
 ```js
@@ -98,4 +98,4 @@ const serie = [...await consulta(db, `select localidade, cod_ibge, periodo, vari
   <div class="botoes">${botao("Baixar série do município (CSV)", () => baixarCSV(serie, colunasCSV, `${nomeBase}_${slug(municipio)}.csv`))}</div>
 </div>
 
-<p class="fonte">${conjunto.fonte}</p>
+<p class="fonte">${conjunto.fonte} <a href="${conjunto.link}" target="_blank" rel="noopener">${conjunto.rotuloLink}</a></p>

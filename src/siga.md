@@ -10,7 +10,7 @@ title: Soja e milho por município (SIGA-MS)
 import {mapaMunicipal, baixarCSV, baixarSVG, baixarPNG, botao, fmt, slug, consulta, inteiro} from "./components/util.js";
 const geo = await FileAttachment("data/ms_municipios.json").json();
 const db = await DuckDBClient.of({siga: inteiro(FileAttachment("data/siga_municipios.parquet"))});
-const CONJUNTOS = [{"tabela": "siga", "nome": "Soja e milho", "categoria": "Cultura", "padraoCat": "Soja", "padraoVar": "Produção", "rotuloPeriodo": "Safra", "sigilo": false, "fonte": "Fonte: Aprosoja/MS, SIGA-MS, painel de produtividade (paineis.aprosojams.org.br/produtividade). Ausência de registro indica dado não publicado pela fonte."}];
+const CONJUNTOS = [{"tabela": "siga", "nome": "Soja e milho", "categoria": "Cultura", "padraoCat": "Soja", "padraoVar": "Produção", "rotuloPeriodo": "Safra", "sigilo": false, "link": "https://paineis.aprosojams.org.br/produtividade/", "rotuloLink": "Acessar o painel da Aprosoja/MS", "fonte": "Fonte: Aprosoja/MS, SIGA-MS, painel de produtividade. Ausência de registro indica dado não publicado pela fonte."}];
 ```
 
 ```js
@@ -98,4 +98,4 @@ const serie = [...await consulta(db, `select localidade, cod_ibge, periodo, vari
   <div class="botoes">${botao("Baixar série do município (CSV)", () => baixarCSV(serie, colunasCSV, `${nomeBase}_${slug(municipio)}.csv`))}</div>
 </div>
 
-<p class="fonte">${conjunto.fonte}</p>
+<p class="fonte">${conjunto.fonte} <a href="${conjunto.link}" target="_blank" rel="noopener">${conjunto.rotuloLink}</a></p>
