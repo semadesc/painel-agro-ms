@@ -64,7 +64,7 @@ const mapaInicio = mapaMS(geo, valores, {
       <span class="figura-valor">${totalEstado != null ? extenso(totalEstado, UNID[variavel]) : html`<strong>sem dado</strong>`}</span>
       <span class="figura-nota">${publicado != null ? "Total do estado publicado pelo SIGA-MS" : "Soma das áreas dos municípios"}</span>
     </div>
-    ${comProducao ? "" : html`<p class="nota">Para esta cultura ou uso, o SIGA-MS levanta a área.</p>`}
+    ${comProducao ? "" : html`<p class="nota">Para esta cultura ou uso, o SIGA-MS levanta somente a área.</p>`}
   </div>
   <figure class="explorador-mapa">
     <h3>${nome}: ${variavel.toLowerCase()} por município</h3>

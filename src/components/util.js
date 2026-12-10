@@ -480,21 +480,34 @@ export function colunasTempo(dados, {x, y, largura = 640, altura = 280, cor = CO
 export function barrasHorizontais(dados, {x, y, largura = 640, cor = COR.azul, unidade = "", formato = fmt, comparar = null,
   margemEsquerda = 190, formatoRotulo = null} = {}) {
   const ordenados = [...dados].sort((a, b) => (b[x] ?? 0) - (a[x] ?? 0));
+  // Em telas estreitas, o nome de cada barra fica acima dela, e as barras ocupam toda a largura
   const estreito = largura < 520;
-  const altura = Math.max(80, ordenados.length * (estreito ? 28 : 32) + 40);
+  const passo = estreito ? 46 : 32;
+  const altura = Math.max(80, ordenados.length * passo + 36);
+  const margens = estreito ? {esq: 2, dir: 8} : {esq: Math.min(margemEsquerda, Math.round(largura * 0.4)), dir: 96};
   const maior = d3.max(ordenados, (d) => Math.max(d[x] ?? 0, comparar ? d[comparar] ?? 0 : 0)) ?? 0;
   const rotulo = formatoRotulo ?? formato;
   const posRotulo = (d) => Math.max(d[x] ?? 0, comparar ? d[comparar] ?? 0 : 0);
+  // Reserva espaço para o rótulo de valor ao fim de cada barra, sem que ele saia do gráfico
+  const area = largura - margens.esq - margens.dir;
+  const limite = d3.max(ordenados, (d) => {
+    const livre = Math.max(area * 0.35, area + margens.dir - 7 - String(rotulo(d[x])).length * 7.4);
+    return posRotulo(d) * area / livre;
+  }) ?? 0;
+  const topo = estreito ? 24 : 0, base = estreito ? 6 : 0, centro = (topo - base) / 2;
   return Plot.plot({
-    width: largura, height: altura, marginLeft: Math.min(margemEsquerda, Math.round(largura * 0.4)), marginRight: estreito ? 64 : 96,
-    marginTop: 8, marginBottom: 28,
+    width: largura, height: altura, marginLeft: margens.esq, marginRight: margens.dir, marginTop: 8, marginBottom: 28,
     style: estiloPlot,
-    y: {label: null, domain: ordenados.map((d) => d[y]), tickSize: 0, padding: 0.36},
-    x: {label: unidade || null, grid: true, tickSize: 0, nice: true, domain: [0, maior * 1.02], tickFormat: curto, labelArrow: "none", labelAnchor: "right"},
+    y: estreito ? {axis: null, domain: ordenados.map((d) => d[y]), padding: 0}
+      : {label: null, domain: ordenados.map((d) => d[y]), tickSize: 0, padding: 0.36},
+    x: {label: unidade || null, grid: true, tickSize: 0, nice: true, domain: [0, Math.max(maior * 1.02, limite)], tickFormat: curto,
+      labelArrow: "none", labelAnchor: "right", ticks: estreito ? 3 : undefined},
     marks: [
-      Plot.barX(ordenados, {x, y, fill: cor, rx2: 4}),
-      comparar ? Plot.tickX(ordenados, {x: comparar, y, stroke: COR.grafite, strokeWidth: 2, insetTop: -3, insetBottom: -3}) : null,
-      Plot.text(ordenados, {x: posRotulo, y, text: (d) => rotulo(d[x]), textAnchor: "start", dx: 7, fill: COR.grafite, fontWeight: 600}),
+      Plot.barX(ordenados, {x, y, fill: cor, rx2: 4, insetTop: topo, insetBottom: base}),
+      comparar ? Plot.tickX(ordenados, {x: comparar, y, stroke: COR.grafite, strokeWidth: 2,
+        insetTop: estreito ? topo - 3 : -3, insetBottom: estreito ? base - 3 : -3}) : null,
+      estreito ? Plot.text(ordenados, {x: () => 0, y, text: (d) => d[y], textAnchor: "start", dy: -12, fill: COR.grafite}) : null,
+      Plot.text(ordenados, {x: posRotulo, y, text: (d) => rotulo(d[x]), textAnchor: "start", dx: 7, dy: centro, fill: COR.grafite, fontWeight: 600}),
       Plot.ruleX([0], {stroke: COR.cinza}),
       Plot.tip(ordenados, Plot.pointerY({x, y, fill: "white", stroke: COR.linha,
         title: (d) => `${d[y]}\n${formato(d[x])}${unidade ? " " + unidade : ""}${comparar && d[comparar] != null ? `\nReferência: ${formato(d[comparar])}` : ""}`}))
