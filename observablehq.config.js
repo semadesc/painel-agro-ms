@@ -29,6 +29,12 @@ export default {
         {name: "Valor da produção (MAPA)", path: "/vbp"}
       ]
     },
+    {
+      name: "Zoneamento Agroecológico",
+      pages: [
+        {name: "Potencial de terras para irrigação", path: "/zae-irrigacao"}
+      ]
+    },
     {name: "Downloads e fontes", path: "/dados"}
   ],
   style: "estilo.css",

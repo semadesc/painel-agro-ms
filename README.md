@@ -9,6 +9,7 @@ Os dados são apresentados como as fontes publicam, sem cálculo nem correção 
 
 | Fonte | Conjuntos | Atualização |
 | --- | --- | --- |
+| ZAE-MS (SEMADESC e Embrapa Solos) | Potencial de terras para irrigação (mapa); arquivo fornecido pela SEMADESC, convertido com `ferramentas/zae/converter.sh` | manual |
 | SIGA-MS (Aprosoja/MS) | Uso e ocupação do solo na 1ª e na 2ª safra, por município (SIGA-WEB, licença CC BY-NC 4.0) | semanal |
 | SIGA-MS (Aprosoja/MS) | Área, produção e produtividade de soja e milho 2ª safra por município e safra | semanal |
 | Aprosoja/MS | Preços diários em 12 praças; custo de produção de soja e milho | diária |
