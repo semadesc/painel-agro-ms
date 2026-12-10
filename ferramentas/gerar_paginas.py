@@ -10,16 +10,22 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 PAGINAS = {
     "lavouras": {
         "titulo": "Lavouras",
+        "selo": "Fonte complementar: IBGE, Produção Agrícola Municipal",
+        "aviso": 'Para soja e milho, a referência deste painel é o SIGA-MS (Aprosoja/MS). <a href="./siga">Consultar a safra de soja e milho no SIGA-MS</a>',
+        "meta": [["Anos", "1974 a ${ultimo}"], ["Recorte", "79 municípios"]],
         "intro": "Área plantada, área colhida, quantidade produzida, rendimento médio e valor da produção das lavouras temporárias e permanentes, por município de Mato Grosso do Sul.",
         "anexos": {"pam": "data/pam.parquet"},
         "conjuntos": [
             {"tabela": "pam", "nome": "Lavouras temporárias e permanentes", "pesquisa": "Produção Agrícola Municipal (PAM)", "sidra": 5457, "link": "https://sidra.ibge.gov.br/tabela/5457", "rotuloLink": "Ver tabela no SIDRA",
-             "categoria": "Produto", "padraoCat": "Soja (em grão)", "padraoVar": "Quantidade produzida", "sigilo": True,
+             "categoria": "Produto", "padraoCat": "Cana-de-açúcar", "padraoVar": "Quantidade produzida", "sigilo": True,
              "fonte": "Fonte: IBGE, Produção Agrícola Municipal (PAM), tabela SIDRA 5457. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."},
         ],
     },
     "pecuaria": {
         "titulo": "Pecuária",
+        "selo": "Fonte complementar: IBGE, Pesquisa da Pecuária Municipal",
+        "aviso": "",
+        "meta": [["Anos", "1974 a ${ultimo}"], ["Recorte", "79 municípios"]],
         "intro": "Efetivo dos rebanhos e produção de origem animal (leite, ovos, mel e outros), por município de Mato Grosso do Sul.",
         "anexos": {"rebanhos": "data/ppm_rebanhos.parquet", "origem": "data/ppm_origem_animal.parquet"},
         "conjuntos": [
@@ -33,6 +39,9 @@ PAGINAS = {
     },
     "florestas": {
         "titulo": "Florestas plantadas",
+        "selo": "Fonte complementar: IBGE, Extração Vegetal e Silvicultura",
+        "aviso": "",
+        "meta": [["Anos", "até ${ultimo}"], ["Recorte", "79 municípios"]],
         "intro": "Área de florestas plantadas por espécie e produção da silvicultura (madeira, carvão, lenha e outros), por município de Mato Grosso do Sul.",
         "anexos": {"area": "data/pevs_area.parquet", "producao": "data/pevs_producao.parquet"},
         "conjuntos": [
@@ -43,118 +52,115 @@ PAGINAS = {
              "categoria": "Produto", "padraoCat": "1.3 - Madeira em tora", "padraoVar": "Quantidade produzida na silvicultura", "sigilo": True,
              "fonte": "Fonte: IBGE, Produção da Extração Vegetal e da Silvicultura (PEVS), tabela SIDRA 291. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."},
         ],
-    },
-    "siga": {
-        "titulo": "Soja e milho por município (SIGA-MS)",
-        "intro": "Área plantada, produção e produtividade de soja e milho por município de Mato Grosso do Sul, por safra, segundo o Sistema de Informação Geográfica do Agronegócio (SIGA-MS). A safra mais recente pode ser estimativa e é identificada como tal.",
-        "origem": "Dados da Aprosoja/MS (SIGA-MS) como publicados, sem tratamento.",
-        "anexos": {"siga": "data/siga_municipios.parquet"},
-        "conjuntos": [
-            {"tabela": "siga", "nome": "Soja e milho", "categoria": "Cultura", "padraoCat": "Soja", "padraoVar": "Produção",
-             "rotuloPeriodo": "Safra", "sigilo": False, "link": "https://paineis.aprosojams.org.br/produtividade/", "rotuloLink": "Acessar o painel da Aprosoja/MS",
-             "fonte": "Fonte: Aprosoja/MS, SIGA-MS, painel de produtividade. Ausência de registro indica dado não publicado pela fonte."},
-        ],
-    },
+    }
+
 }
 
 MODELO = r'''---
-title: __TITULO__
+title: __TITULO__ (IBGE)
+toc: false
 ---
 
-# __TITULO__
-
-<p class="nota">__INTRO__ __ORIGEM__</p>
-
 ```js
-import {mapaMunicipal, baixarCSV, baixarSVG, baixarPNG, botao, fmt, slug, consulta, inteiro} from "./components/util.js";
+import {mapaMS, segmentado, selecao, tabela, colunasTempo, botao, baixarCSV, baixarSVG, baixarPNG, consulta, inteiro,
+  fmt, slug, COR, RAMPA_AZUL} from "./components/util.js";
 const geo = await FileAttachment("data/ms_municipios.json").json();
 const db = await DuckDBClient.of({__ANEXOS__});
 const CONJUNTOS = __CONJUNTOS__;
+const ultimo = (await consulta(db, `select max(periodo) as p from ${CONJUNTOS[0].tabela}`))[0].p;
+const municipios = geo.features.map((f) => f.properties.name).sort((a, b) => a.localeCompare(b, "pt-BR"));
+const codigoDe = new Map(geo.features.map((f) => [f.properties.name, String(f.properties.id)]));
 ```
 
+<header class="pagina-topo complementar">
+  <span class="selo complementar">__SELO__</span>
+  <h1>__TITULO__</h1>
+  <p class="lead">__INTRO__ Dados do IBGE como publicados, sem tratamento.</p>
+  <dl class="meta">__META__</dl>
+</header>
+
+__AVISO__
+
 ```js
-const inConj = Inputs.radio(CONJUNTOS, {label: "Conjunto de dados", format: (d) => d.nome, value: CONJUNTOS[0]});
+const inConj = segmentado(CONJUNTOS, {rotulo: "Conjunto de dados", formato: (d) => d.nome});
 const conjunto = Generators.input(inConj);
+const inMun = selecao(municipios, {rotulo: "Município da série histórica", valor: municipios.includes("Campo Grande") ? "Campo Grande" : municipios[0]});
+const municipio = Generators.input(inMun);
 ```
 
 ```js
 const T = conjunto.tabela;
 const categorias = (await consulta(db, `select distinct categoria from ${T} order by categoria`)).map((d) => d.categoria);
 const variaveis = (await consulta(db, `select distinct variavel from ${T} order by variavel`)).map((d) => d.variavel);
-const inCat = Inputs.select(categorias, {label: conjunto.categoria, value: categorias.includes(conjunto.padraoCat) ? conjunto.padraoCat : categorias[0]});
-const inVar = Inputs.select(variaveis, {label: "Variável", value: variaveis.includes(conjunto.padraoVar) ? conjunto.padraoVar : variaveis[0]});
+const inCat = selecao(categorias, {rotulo: conjunto.categoria, valor: categorias.includes(conjunto.padraoCat) ? conjunto.padraoCat : categorias[0], largura: "240px"});
+const inVar = selecao(variaveis, {rotulo: "Variável", valor: variaveis.includes(conjunto.padraoVar) ? conjunto.padraoVar : variaveis[0], largura: "260px"});
 const categoria = Generators.input(inCat);
 const variavel = Generators.input(inVar);
 ```
 
 ```js
 const anos = (await consulta(db, `select distinct periodo from ${T} where categoria = ? and variavel = ? order by periodo desc`, [categoria, variavel])).map((d) => d.periodo);
-const inAno = Inputs.select(anos, {label: conjunto.rotuloPeriodo ?? "Ano"});
+const inAno = selecao(anos, {rotulo: "Ano"});
 const ano = Generators.input(inAno);
 ```
 
 <div class="filtros">${CONJUNTOS.length > 1 ? inConj : ""}${inCat}${inVar}${inAno}</div>
 
 ```js
-const linhas = [...await consulta(db, `select localidade, cod_ibge, periodo, variavel, categoria, valor, valor_num, unidade from ${T} where categoria = ? and variavel = ? and periodo = ? order by valor_num desc nulls last, localidade`, [categoria, variavel, ano])];
+const linhas = await consulta(db, `select localidade, cod_ibge, periodo, variavel, categoria, valor, valor_num, unidade from ${T} where categoria = ? and variavel = ? and periodo = ? order by valor_num desc nulls last, localidade`, [categoria, variavel, ano]);
 const unidade = linhas[0]?.unidade ?? "";
-const larguraMapa = Math.max(300, Math.min(620, width > 900 ? (width - 48) / 2 : width - 32));
-const mapa = mapaMunicipal(geo, linhas, {width: larguraMapa, unidade});
-const tabela = Inputs.table(linhas, {
-  columns: ["localidade", "cod_ibge", "valor_num"],
-  header: {localidade: "Município", cod_ibge: "Código IBGE", valor_num: unidade || "Valor"},
-  format: {valor_num: (v, i, d) => (v == null ? d[i].valor : fmt(v))},
-  rows: 22, layout: "auto"
+const largMapa = Math.max(280, (width > 1100 ? (width - 20) * 7 / 12 : width) - 42);
+const mapa = mapaMS(geo, new Map(linhas.map((d) => [String(d.cod_ibge), d])), {
+  largura: largMapa, rampa: RAMPA_AZUL, unidade, selecionado: codigoDe.get(municipio),
+  aoClicar: (cod, nome) => inMun.definir(nome), descricao: `Mapa de ${categoria}, ${variavel}, ${ano}`
 });
 const colunasCSV = [
-  {campo: "localidade", titulo: "Município"}, {campo: "cod_ibge", titulo: "Código IBGE"}, {campo: "periodo", titulo: conjunto.rotuloPeriodo ?? "Ano"},
+  {campo: "localidade", titulo: "Município"}, {campo: "cod_ibge", titulo: "Código IBGE"}, {campo: "periodo", titulo: "Ano"},
   {campo: "categoria", titulo: conjunto.categoria}, {campo: "variavel", titulo: "Variável"},
   {campo: "valor", titulo: "Valor"}, {campo: "unidade", titulo: "Unidade"}
 ];
 const nomeBase = `${slug(conjunto.nome)}_${slug(categoria)}_${slug(variavel)}`;
+const tituloMapa = `${categoria}, ${variavel.toLowerCase()}${unidade ? ` (${unidade})` : ""}, ${ano}`;
+const fonteTexto = `Fonte: IBGE, ${conjunto.pesquisa}, tabela SIDRA ${conjunto.sidra}. Painel Agropecuário de MS, SEMADESC.`;
 ```
 
-<div class="grid grid-cols-2">
-  <div class="card">
-    <h2>${categoria}, ${ano}</h2>
-    <p class="fonte">${variavel}${unidade ? ` (${unidade})` : ""}. Municípios em cinza: sem registro${conjunto.sigilo ? " na pesquisa ou valor sob sigilo" : ""}.</p>
+<div class="colunas-mapa">
+  <section class="painel">
+    <h3>${categoria}: ${variavel.toLowerCase()}</h3>
+    <p class="painel-sub">${ano}${unidade ? `, em ${unidade.toLowerCase()}` : ""}. Municípios em cinza: sem registro${conjunto.sigilo ? " ou valor sob sigilo" : ""}. Clique em um município para ver a série histórica.</p>
     ${mapa}
-    <div class="botoes">${botao("Baixar mapa (PNG)", () => baixarPNG(mapa, `mapa_${nomeBase}_${ano}.png`))}${botao("Baixar mapa (SVG)", () => baixarSVG(mapa, `mapa_${nomeBase}_${ano}.svg`))}</div>
-  </div>
-  <div class="card">
-    <h2>Municípios (${linhas.length})</h2>
-    ${tabela}
-    <div class="botoes">${botao("Baixar esta tabela (CSV)", () => baixarCSV(linhas, colunasCSV, `${nomeBase}_${ano}.csv`))}${botao("Baixar todos os anos (CSV)", async () => baixarCSV([...await consulta(db, `select * from ${T} where categoria = ? and variavel = ? order by periodo, localidade`, [categoria, variavel])], colunasCSV, `${nomeBase}_todos_os_anos.csv`))}</div>
-  </div>
+  </section>
+  <section class="painel">
+    <h3>Municípios</h3>
+    <p class="painel-sub">${unidade || "Valor"}. Clique no título de uma coluna para ordenar.</p>
+    ${tabela(linhas, {colunas: [
+      {campo: "localidade", titulo: "Município"},
+      {campo: "valor_num", titulo: unidade || "Valor", numero: true, formato: (v, l) => (v == null ? l.valor : fmt(v))}
+    ], busca: {campo: "localidade", placeholder: "Buscar município"}, ordem: {campo: "valor_num", sentido: -1}, alturaMax: Math.round(largMapa * 0.92)})}
+  </section>
 </div>
 
-## Série histórica por município
-
-```js
-const municipios = geo.features.map((f) => f.properties.name).sort((a, b) => a.localeCompare(b, "pt-BR"));
-const inMun = Inputs.select(municipios, {label: "Município", value: linhas[0]?.localidade ?? municipios[0]});
-const municipio = Generators.input(inMun);
-```
+## Série histórica do município
 
 <div class="filtros">${inMun}</div>
 
 ```js
-const serie = [...await consulta(db, `select localidade, cod_ibge, periodo, variavel, categoria, valor, valor_num, unidade from ${T} where categoria = ? and variavel = ? and localidade = ? order by periodo`, [categoria, variavel, municipio])];
+const serie = await consulta(db, `select localidade, cod_ibge, periodo, variavel, categoria, valor, valor_num, unidade from ${T} where categoria = ? and variavel = ? and localidade = ? order by periodo`, [categoria, variavel, municipio]);
 ```
 
-<div class="card">
-  <h2>${municipio}: ${categoria}</h2>
-  <p class="fonte">${variavel}. ${conjunto.rotuloPeriodo === "Safra" ? "Safras" : "Anos"} sem barra: sem registro.${serie.some((d) => d.periodo.includes("estimativa")) ? " (est.): estimativa." : ""}${variavel.startsWith("Valor") ? " Valores em moeda corrente de cada ano, sem correção; ver a coluna Unidade do arquivo." : ""}</p>
-  ${serie.length ? resize((w) => Plot.plot({
-    width: w, height: 300, marginLeft: 70, marginBottom: isNaN(Number(serie[0].periodo)) ? 60 : 30,
-    x: {label: null, type: "band", tickRotate: isNaN(Number(serie[0].periodo)) ? -35 : 0, tickFormat: (d) => (isNaN(Number(d)) ? d.replace(" (estimativa)", " (est.)") : serie.length > 15 && Number(d) % (w < 600 ? 10 : 5) !== 0 ? "" : d)},
-    y: {label: serie.at(-1).unidade, grid: true, tickFormat: (v) => fmt(v)},
-    marks: [
-      Plot.barY(serie.filter((d) => d.valor_num != null), {x: "periodo", y: "valor_num", fill: "#004f9f", tip: {format: {y: (v) => fmt(v)}}}),
-      Plot.ruleY([0])
-    ]
-  })) : html`<p class="nota">Sem registros para este município.</p>`}
-  <div class="botoes">${botao("Baixar série do município (CSV)", () => baixarCSV(serie, colunasCSV, `${nomeBase}_${slug(municipio)}.csv`))}</div>
+<section class="painel">
+  <h3>${municipio}: ${categoria}</h3>
+  <p class="painel-sub">${variavel}${serie.at(-1)?.unidade ? `, em ${serie.at(-1).unidade.toLowerCase()}` : ""}. Anos sem coluna: sem registro.${variavel.startsWith("Valor") ? " Valores em moeda corrente de cada ano, sem correção." : ""}</p>
+  ${serie.some((d) => d.valor_num != null) ? colunasTempo(serie.filter((d) => d.valor_num != null), {x: "periodo", y: "valor_num", largura: width - 42, cor: COR.azul, unidade: serie.at(-1)?.unidade ?? ""}) : html`<p class="nota">Sem registros para este município.</p>`}
+</section>
+
+<div class="baixar">
+  <span>Baixar</span>
+  ${botao("Tabela do ano (CSV)", () => baixarCSV(linhas, colunasCSV, `${nomeBase}_${ano}.csv`))}
+  ${botao("Todos os anos (CSV)", async () => baixarCSV([...await consulta(db, `select * from ${T} where categoria = ? and variavel = ? order by periodo, localidade`, [categoria, variavel])], colunasCSV, `${nomeBase}_todos_os_anos.csv`))}
+  ${botao("Série do município (CSV)", () => baixarCSV(serie, colunasCSV, `${nomeBase}_${slug(municipio)}.csv`))}
+  ${botao("Mapa (PNG)", () => baixarPNG(mapa, `mapa_${nomeBase}_${ano}.png`, {titulo: tituloMapa, fonte: fonteTexto}))}
+  ${botao("Mapa (SVG)", () => baixarSVG(mapa, `mapa_${nomeBase}_${ano}.svg`, {titulo: tituloMapa, fonte: fonteTexto}))}
 </div>
 
 <p class="fonte">${conjunto.fonte} <a href="${conjunto.link}" target="_blank" rel="noopener">${conjunto.rotuloLink}</a></p>
@@ -169,7 +175,9 @@ def js_obj(d: dict) -> str:
 for nome, p in PAGINAS.items():
     anexos = ", ".join(f'{k}: inteiro(FileAttachment("{v}"))' for k, v in p["anexos"].items())
     texto = (MODELO.replace("__TITULO__", p["titulo"]).replace("__INTRO__", p["intro"])
-             .replace("__ORIGEM__", p.get("origem", "Dados do IBGE como publicados, sem tratamento."))
+             .replace("__SELO__", p["selo"])
+             .replace("__AVISO__", f'<div class="aviso"><p>{p["aviso"]}</p></div>' if p.get("aviso") else "")
+             .replace("__META__", "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in p["meta"]))
              .replace("__ANEXOS__", anexos).replace("__CONJUNTOS__", js_obj(p["conjuntos"])))
     (SRC / f"{nome}.md").write_text(texto, encoding="utf-8")
     print("gerada", nome)

@@ -88,7 +88,7 @@ def siga_municipal() -> None:
         linhas = list(csv.DictReader(f))
     col = {k: [] for k in ["periodo", "cod_ibge", "localidade", "variavel", "categoria", "unidade", "valor", "valor_num"]}
     for r in linhas:
-        col["periodo"].append(r["safra"] + (" (estimativa)" if r["situacao"] == "estimativa" else ""))
+        col["periodo"].append(r["safra"] + (" (estimativa)" if r["estimativa"] == "sim" else ""))
         col["cod_ibge"].append(r["cod_ibge"])
         col["localidade"].append(r["municipio"])
         col["variavel"].append(r["variavel"])
@@ -96,4 +96,12 @@ def siga_municipal() -> None:
         col["unidade"].append(r["unidade"])
         col["valor"].append(r["valor"])
         col["valor_num"].append(numero(r["valor"]))
+    gravar(pa.table(col))
+
+
+def mapa(arquivo: str, numericas=("valor", "ano")) -> None:
+    """Converte um CSV do MAPA em Parquet (colunas numéricas como número)."""
+    with open(DADOS / "mapa" / arquivo, encoding="utf-8") as f:
+        linhas = list(csv.DictReader(f))
+    col = {k: [numero(r[k]) if k in numericas else r[k] for r in linhas] for k in (linhas[0] if linhas else [])}
     gravar(pa.table(col))
