@@ -70,11 +70,13 @@ h1, h2, h3, h4 { font-family: var(--sans-serif); color: var(--ms-grafite); text-
 
 /* ----------------------------------------------------------- cabeçalho do governo */
 :root { --topo: 112px; }
+/* a faixa do governo fica fixa no topo (.gov-fixo); as abas, também no cabeçalho, acompanham a página */
 #observablehq-header {
-  left: 0; right: 0; top: 0; height: auto; margin: 0; padding: 0;
-  display: block; border: 0; z-index: 4; background: none; font: inherit;
+  position: static; height: auto; margin: -2rem 0 0; padding: var(--topo) 0 0;  /* -2rem anula a margem do #observablehq-center */
+  display: block; border: 0; background: none; font: inherit;
 }
-#observablehq-header ~ #observablehq-main { margin-top: calc(var(--topo) + 1.25rem); }
+.gov-fixo { position: fixed; top: 0; left: 0; right: 0; z-index: 4; }
+#observablehq-header ~ #observablehq-main { margin-top: 1.25rem; }
 #observablehq-sidebar { top: var(--topo); }
 #observablehq-sidebar-toggle { top: var(--topo); height: calc(100% - var(--topo)); }
 :root:has(#observablehq-header) { scroll-padding-top: calc(var(--topo) + 1rem); }
@@ -96,62 +98,49 @@ h1, h2, h3, h4 { font-family: var(--sans-serif); color: var(--ms-grafite); text-
 .gov-data strong { display: block; font-size: var(--t-s); font-weight: 600; }
 
 /* ----------------------------------------------------------- menu lateral
-   Entradas principais com nome e uma descrição curta embaixo; os grupos de fontes abrem e
-   fecham, e o grupo da página aberta já vem aberto. Os textos (nomes, descrições e etiquetas
-   de fonte) ficam em observablehq.config.js; aqui fica só a aparência. */
+   Cinco entradas por tema, cada uma com o nome e uma descrição curta embaixo. Cada entrada
+   reúne páginas, que aparecem como abas no topo da página (.abas). Os textos ficam em
+   observablehq.config.js; aqui fica só a aparência. */
 #observablehq-sidebar { border-right: 1px solid var(--ms-linha); background: var(--ms-fundo); font-size: var(--t-s); }
 #observablehq-sidebar ol { margin: 0; }
-#observablehq-sidebar > ol,
-#observablehq-sidebar > details { margin: 0 0 2px; padding: 0; border: 0; }
-#observablehq-sidebar > ol:first-child { position: relative; padding-top: 0.75rem; font-size: var(--t-s); font-weight: 600; }
-#observablehq-sidebar > details + ol { margin-top: 0.9rem; }
-#observablehq-sidebar .observablehq-link-active a { color: var(--ms-azul); background: #fff; }
-#observablehq-sidebar .observablehq-link-active::before { background: var(--ms-azul); width: 3px; }
+/* o link "Início" automático do Observable dá lugar à primeira entrada; fica só o botão de recolher o menu */
+#observablehq-sidebar > ol:first-child { position: relative; height: 0.75rem; margin: 0; padding: 0; border: 0; }
+#observablehq-sidebar > ol:first-child::before,
+#observablehq-sidebar > ol:first-child > li { display: none; }
+#observablehq-sidebar > section { margin: 0 0 2px; padding: 0; border: 0; }
+#observablehq-sidebar > section:last-of-type { margin-top: 1rem; }
+#observablehq-sidebar > section > ol { display: none; }
+#observablehq-sidebar > section > summary { position: relative; display: block; margin: 0; padding: 0; }
+#observablehq-sidebar > section > summary > a {
+  display: grid; padding: 0.55rem 2rem 0.55rem 1.25rem; margin-left: -0.5rem; border-radius: 0 6px 6px 0;
+  font-size: var(--t-s); font-weight: 600; line-height: 1.3; color: var(--ms-grafite); text-decoration: none;
+}
+#observablehq-sidebar > section > summary > a::after {
+  grid-row: 2; margin-top: 2px; font-size: 12.5px; font-weight: 400; line-height: 1.35; color: var(--ms-cinza);
+}
+#observablehq-sidebar > section > summary > a:hover { color: var(--ms-azul); background: #fff; }
+#observablehq-sidebar > section.observablehq-section-active > summary > a { color: var(--ms-azul); background: #fff; }
+#observablehq-sidebar > section.observablehq-section-active > summary::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -0.5rem; width: 3px; background: var(--ms-azul);
+}
+#observablehq-sidebar a:focus-visible { outline-offset: -2px; }
 
-/* entradas principais e títulos dos grupos: nome em cima, descrição embaixo */
-#observablehq-sidebar > ol > li > a,
-#observablehq-sidebar > details > summary {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.5rem; align-items: center;
-  padding: 0.5rem 0.75rem 0.5rem 1.25rem; margin-left: -0.5rem; border-radius: 0 6px 6px 0;
-  font-size: var(--t-s); font-weight: 600; line-height: 1.3; color: var(--ms-grafite);
+/* ----------------------------------------------------------- abas no topo da página
+   As páginas da mesma entrada do menu, com a página aberta marcada (geradas no config). */
+.abas {
+  display: flex; margin: 1.25rem 0 0; border-bottom: 1px solid var(--ms-linha);
+  overflow-x: auto; scrollbar-width: none;
 }
-#observablehq-sidebar > ol:first-child > li > a { height: auto; padding-right: 2.25rem; }
-#observablehq-sidebar > details > summary { cursor: pointer; }
-#observablehq-sidebar > ol > li > a:hover,
-#observablehq-sidebar > details > summary:hover { color: var(--ms-azul); }
-#observablehq-sidebar > ol > li > a::after,
-#observablehq-sidebar > details > summary::after,
-#observablehq-sidebar > details > summary:hover::after {
-  position: static; grid-column: 1 / -1; grid-row: 2; width: auto; height: auto; margin-top: 2px; padding: 0;
-  background: none; -webkit-mask: none; mask: none; transform: none; transition: none;
-  font-size: 12.5px; font-weight: 400; line-height: 1.35; color: var(--ms-cinza);
+.abas::-webkit-scrollbar { display: none; }
+.abas a {
+  flex: none; padding: 0.7rem 0.9rem 0.6rem; margin-bottom: -1px; border-bottom: 3px solid transparent;
+  font-size: var(--t-s); font-weight: 600; line-height: 1.3; color: var(--ms-cinza); text-decoration: none; white-space: nowrap;
 }
-/* seta do grupo (o Observable a desenha no ::after; aqui ela passa para o ::before) */
-#observablehq-sidebar > details > summary::before {
-  content: ""; grid-column: 2; grid-row: 1; width: 1rem; height: 1rem;
-  background: var(--ms-cinza-medio);
-  -webkit-mask: var(--theme-caret) center / contain no-repeat; mask: var(--theme-caret) center / contain no-repeat;
-  transform: rotate(-90deg);
-}
-#observablehq-sidebar > details[open] > summary::before { transform: none; }
-#observablehq-sidebar > details > summary:hover::before { background: var(--ms-azul); }
-@media (prefers-reduced-motion: no-preference) {
-  #observablehq-sidebar > details > summary::before { transition: transform 200ms ease; }
-}
-
-/* páginas de cada grupo, com uma linha-guia à esquerda e a fonte em etiqueta discreta */
-#observablehq-sidebar > details > ol { margin: 0.15rem 0 0.6rem 0.75rem; border-left: 1px solid var(--ms-linha); }
-#observablehq-sidebar > details li > a {
-  display: flex; align-items: baseline; gap: 0.75rem; margin-left: 0; padding: 0.38rem 0.75rem;
-  border-radius: 0 6px 6px 0; font-size: 13.5px; font-weight: 500; line-height: 1.35;
-}
-#observablehq-sidebar > details li > a::after {
-  margin-left: auto; font-size: 11.5px; font-weight: 500; letter-spacing: 0.02em; color: #6f7276;
-}
-#observablehq-sidebar > details li.observablehq-link-active::before { left: -2px; }
-#observablehq-sidebar > details:first-of-type .observablehq-link-active::before { background: var(--ms-verde); }
-#observablehq-sidebar a:focus-visible,
-#observablehq-sidebar summary:focus-visible { outline-offset: -2px; }
+.abas a:hover { color: var(--ms-azul); }
+.abas a[aria-current="page"] { color: var(--ms-azul); border-bottom-color: var(--ms-azul); }
+.abas a:focus-visible { outline-offset: -3px; }
+/* com as abas, a faixa colorida do topo da página dá lugar à aba marcada */
+#observablehq-header:has(.abas) ~ #observablehq-main .pagina-topo { border-top: 0; padding-top: 0; }
 
 /* ----------------------------------------------------------- topo de página */
 .pagina-topo { border-top: 4px solid var(--ms-verde); padding-top: 1.1rem; margin-bottom: 1.5rem; }
