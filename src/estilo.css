@@ -9,8 +9,8 @@
 /* =====================================================================
    Painel Agropecuário de MS: estilo
    Identidade: Manual de Identidade Visual do Governo de MS (2025).
-   Convenção de cor dos dados: verde = fonte principal (SIGA-MS e Aprosoja/MS);
-   azul = fontes complementares (IBGE, CONAB, MAPA) e elementos de interação.
+   Convenção de cor dos dados: verde = SIGA-MS e Aprosoja/MS;
+   azul = IBGE, CONAB e MAPA, e elementos de interação.
    ===================================================================== */
 
 :root {
@@ -129,7 +129,7 @@ h1, h2, h3, h4 { font-family: var(--sans-serif); color: var(--ms-grafite); text-
 .meta dt { font-weight: 500; }
 .meta dd { margin: 0; font-weight: 600; color: var(--ms-grafite); }
 
-/* aviso nas páginas complementares */
+/* caixa de aviso */
 .aviso {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 1.5rem; padding: 12px 16px;
   background: var(--ms-verde-tinta); border-left: 4px solid var(--ms-verde); border-radius: 0 var(--raio) var(--raio) 0;
@@ -339,7 +339,7 @@ h1, h2, h3, h4 { font-family: var(--sans-serif); color: var(--ms-grafite); text-
 .figuras-titulo strong { font-size: var(--t-m); font-weight: 700; }
 .figuras-titulo span { font-size: var(--t-xs); color: var(--ms-cinza); }
 .etiqueta-estimativa { display: inline-block; font-size: 12px; font-weight: 600; color: var(--ms-grafite); background: var(--ms-amarelo); border-radius: 4px; padding: 1px 7px; vertical-align: 0.15em; }
-#observablehq-main h2.complementar-h2::before { background: var(--ms-azul); }
+#observablehq-main h2.h2-azul::before { background: var(--ms-azul); }
 a.botao { text-decoration: none; }
 .tabela thead th button:disabled { cursor: default; }
 .mapa-dica[hidden] { display: none !important; }

@@ -6,7 +6,7 @@ toc: false
 ```js
 import {botao, baixarCSV} from "./components/util.js";
 const REPO = "https://github.com/semadesc/painel-agro-ms/tree/main/data";
-const PRINCIPAL = [
+const SIGA_APROSOJA = [
   {nome: "Soja e milho por município", fonte: "SIGA-MS (Aprosoja/MS)", recorte: "79 municípios, por safra, desde 2013/14", arq: FileAttachment("data/siga_municipios.parquet"), pasta: "aprosoja"},
   {nome: "Soja e milho, total do estado", fonte: "SIGA-MS (Aprosoja/MS)", recorte: "Estado, por safra, desde 2013/14", arq: FileAttachment("data/siga_estado.parquet"), pasta: "aprosoja"},
   {nome: "Preços: média das fontes", fonte: "Aprosoja/MS", recorte: "12 praças, diário, desde março de 2024", arq: FileAttachment("data/precos_medias.parquet"), pasta: "aprosoja"},
@@ -15,7 +15,7 @@ const PRINCIPAL = [
   {nome: "Custo de produção: total por safra", fonte: "Aprosoja/MS", recorte: "Estado, por safra, desde 2020/21", arq: FileAttachment("data/custo_total.parquet"), pasta: "aprosoja"},
   {nome: "Custo de produção: indicadores", fonte: "Aprosoja/MS", recorte: "Estado, safra em curso", arq: FileAttachment("data/custo_indicadores.parquet"), pasta: "aprosoja"}
 ];
-const COMPLEMENTARES = [
+const OUTRAS_FONTES = [
   {nome: "Lavouras temporárias e permanentes", fonte: "IBGE, PAM (SIDRA 5457)", recorte: "79 municípios, anual, desde 1974", arq: FileAttachment("data/pam.parquet"), pasta: "ibge/pam/lavouras"},
   {nome: "Efetivo dos rebanhos", fonte: "IBGE, PPM (SIDRA 3939)", recorte: "79 municípios, anual, desde 1974", arq: FileAttachment("data/ppm_rebanhos.parquet"), pasta: "ibge/ppm/rebanhos"},
   {nome: "Produção de origem animal", fonte: "IBGE, PPM (SIDRA 74)", recorte: "79 municípios, anual, desde 1974", arq: FileAttachment("data/ppm_origem_animal.parquet"), pasta: "ibge/ppm/producao_origem_animal"},
@@ -52,17 +52,17 @@ function quadro(lista) {
   <p class="lead">Cada conjunto pode ser baixado completo. O CSV abre no Excel; o Parquet abre no Python, no R, no QGIS e no Power BI. Os arquivos originais da coleta ficam no repositório público do projeto.</p>
 </header>
 
-## Fonte principal: SIGA-MS e Aprosoja/MS
+## SIGA-MS e Aprosoja/MS
 
-${quadro(PRINCIPAL)}
+${quadro(SIGA_APROSOJA)}
 
-<h2 class="complementar-h2">Fontes complementares: IBGE, CONAB e MAPA</h2>
+<h2 class="h2-azul">IBGE, CONAB e MAPA</h2>
 
-${quadro(COMPLEMENTARES)}
+${quadro(OUTRAS_FONTES)}
 
 ## Fontes
 
-- **SIGA-MS e Aprosoja/MS**: painéis de [produtividade (SIGA-MS)](https://paineis.aprosojams.org.br/produtividade/), [preço diário](https://paineis.aprosojams.org.br/preco-diario/) e [custo de produção](https://paineis.aprosojams.org.br/custo-producao/), com autorização da entidade. Referência do painel para soja e milho.
+- **SIGA-MS e Aprosoja/MS**: painéis de [produtividade (SIGA-MS)](https://paineis.aprosojams.org.br/produtividade/), [preço diário](https://paineis.aprosojams.org.br/preco-diario/) e [custo de produção](https://paineis.aprosojams.org.br/custo-producao/).
 - **IBGE**: [Sistema IBGE de Recuperação Automática (SIDRA)](https://sidra.ibge.gov.br/), API de agregados: PAM, PPM, PEVS e LSPA.
 - **CONAB**: [Portal de Informações Agropecuárias](https://portaldeinformacoes.conab.gov.br/), arquivos de dados de safra de grãos e de cana-de-açúcar.
 - **MAPA**: [Valor Bruto da Produção Agropecuária](https://www.gov.br/agricultura/pt-br/assuntos/politica-agricola/valor-bruto-da-producao-agropecuaria-vbp), planilha regional mensal, aba de Mato Grosso do Sul.

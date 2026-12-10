@@ -7,15 +7,13 @@ Os dados são apresentados como as fontes publicam, sem cálculo nem correção 
 
 ## Fontes
 
-| Nível | Fonte | Conjuntos | Atualização |
-| --- | --- | --- | --- |
-| Principal | SIGA-MS (Aprosoja/MS) | Área, produção e produtividade de soja e milho por município e safra | semanal |
-| Principal | Aprosoja/MS | Preços diários em 12 praças; custo de produção de soja e milho | diária |
-| Complementar | IBGE (SIDRA) | PAM, PPM, PEVS (municípios) e LSPA (estado) | semanal |
-| Complementar | CONAB | Série histórica e levantamentos de grãos e cana-de-açúcar (estado) | semanal |
-| Complementar | MAPA | Valor Bruto da Produção (estado) | semanal |
-
-Para soja e milho, a referência do painel é o SIGA-MS.
+| Fonte | Conjuntos | Atualização |
+| --- | --- | --- |
+| SIGA-MS (Aprosoja/MS) | Área, produção e produtividade de soja e milho por município e safra | semanal |
+| Aprosoja/MS | Preços diários em 12 praças; custo de produção de soja e milho | diária |
+| IBGE (SIDRA) | PAM, PPM, PEVS (municípios) e LSPA (estado) | semanal |
+| CONAB | Série histórica e levantamentos de grãos e cana-de-açúcar (estado) | semanal |
+| MAPA | Valor Bruto da Produção (estado) | semanal |
 
 ## Estrutura
 
@@ -35,5 +33,5 @@ Para soja e milho, a referência do painel é o SIGA-MS.
 ## Identidade visual
 
 Manual de Identidade Visual do Governo de MS (2025): azul #004F9F, verde #009E3D, amarelo #FFD500,
-fonte Avenir Next LT Pro. No painel, verde identifica os dados da fonte principal (SIGA-MS e Aprosoja/MS)
-e azul, os das fontes complementares.
+fonte Avenir Next LT Pro. No painel, verde identifica os dados do SIGA-MS e da Aprosoja/MS,
+e azul, os do IBGE, da CONAB e do MAPA.

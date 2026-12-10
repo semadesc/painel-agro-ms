@@ -23,9 +23,9 @@ const anoPevs = (await consulta(db, `select max(periodo) as p from floresta`))[0
 ```
 
 <header class="pagina-topo">
-  <span class="selo">Consulta integrada: SIGA-MS e IBGE</span>
+  <span class="selo">Fontes: SIGA-MS, Aprosoja/MS e IBGE</span>
   <h1>Consulta por município</h1>
-  <p class="lead">Escolha um município para ver, numa só página, a safra de soja e milho segundo o SIGA-MS e os dados complementares do IBGE sobre lavouras, rebanhos e florestas plantadas.</p>
+  <p class="lead">Escolha um município para ver, numa só página, a safra de soja e milho segundo o SIGA-MS e os dados do IBGE sobre lavouras, rebanhos e florestas plantadas.</p>
 </header>
 
 ```js
@@ -115,7 +115,7 @@ const estimado = (d) => d.estimativa;
 
 <p class="fonte">Fonte: Aprosoja/MS, SIGA-MS. <a href="./siga">Abrir a safra de soja e milho de todos os municípios</a></p>
 
-## Dados complementares do IBGE
+<h2 class="h2-azul">Dados do IBGE</h2>
 
 ```js
 const lavouras = await consulta(db, `
@@ -129,8 +129,6 @@ const lavouras = await consulta(db, `
 const rebanhos = await consulta(db, `select categoria as tipo, valor_num as efetivo, valor from rebanhos where cod_ibge = ? and periodo = ? and categoria <> 'Total' order by valor_num desc nulls last`, [mun.cod, anoPpm]);
 const florestas = await consulta(db, `select categoria as especie, valor_num as area, valor from floresta where cod_ibge = ? and periodo = ? and categoria <> 'Total' and variavel not like '%percentual%' order by valor_num desc nulls last`, [mun.cod, anoPevs]);
 ```
-
-<div class="aviso"><p>Os dados abaixo são do IBGE e complementam o SIGA-MS. Para soja e milho, a referência deste painel é o SIGA-MS.</p></div>
 
 <div class="colunas-iguais">
   <section class="painel">

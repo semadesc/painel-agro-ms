@@ -15,7 +15,7 @@ const codigoDe = new Map(geo.features.map((f) => [f.properties.name, String(f.pr
 ```
 
 <header class="pagina-topo complementar">
-  <span class="selo complementar">Fonte complementar: IBGE, Pesquisa da Pecuária Municipal</span>
+  <span class="selo complementar">Fonte: IBGE, Pesquisa da Pecuária Municipal</span>
   <h1>Pecuária</h1>
   <p class="lead">Efetivo dos rebanhos e produção de origem animal (leite, ovos, mel e outros), por município de Mato Grosso do Sul. Dados do IBGE como publicados, sem tratamento.</p>
   <dl class="meta"><div><dt>Anos</dt><dd>1974 a ${ultimo}</dd></div><div><dt>Recorte</dt><dd>79 municípios</dd></div></dl>

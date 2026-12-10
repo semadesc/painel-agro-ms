@@ -10,8 +10,8 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 PAGINAS = {
     "lavouras": {
         "titulo": "Lavouras",
-        "selo": "Fonte complementar: IBGE, Produção Agrícola Municipal",
-        "aviso": 'Para soja e milho, a referência deste painel é o SIGA-MS (Aprosoja/MS). <a href="./siga">Consultar a safra de soja e milho no SIGA-MS</a>',
+        "selo": "Fonte: IBGE, Produção Agrícola Municipal",
+        "aviso": "",
         "meta": [["Anos", "1974 a ${ultimo}"], ["Recorte", "79 municípios"]],
         "intro": "Área plantada, área colhida, quantidade produzida, rendimento médio e valor da produção das lavouras temporárias e permanentes, por município de Mato Grosso do Sul.",
         "anexos": {"pam": "data/pam.parquet"},
@@ -23,7 +23,7 @@ PAGINAS = {
     },
     "pecuaria": {
         "titulo": "Pecuária",
-        "selo": "Fonte complementar: IBGE, Pesquisa da Pecuária Municipal",
+        "selo": "Fonte: IBGE, Pesquisa da Pecuária Municipal",
         "aviso": "",
         "meta": [["Anos", "1974 a ${ultimo}"], ["Recorte", "79 municípios"]],
         "intro": "Efetivo dos rebanhos e produção de origem animal (leite, ovos, mel e outros), por município de Mato Grosso do Sul.",
@@ -39,7 +39,7 @@ PAGINAS = {
     },
     "florestas": {
         "titulo": "Florestas plantadas",
-        "selo": "Fonte complementar: IBGE, Extração Vegetal e Silvicultura",
+        "selo": "Fonte: IBGE, Extração Vegetal e Silvicultura",
         "aviso": "",
         "meta": [["Anos", "até ${ultimo}"], ["Recorte", "79 municípios"]],
         "intro": "Área de florestas plantadas por espécie e produção da silvicultura (madeira, carvão, lenha e outros), por município de Mato Grosso do Sul.",

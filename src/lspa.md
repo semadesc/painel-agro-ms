@@ -16,13 +16,11 @@ const nomeProduto = (p) => p.replace(/^[\d./]+\s+/, "");
 ```
 
 <header class="pagina-topo complementar">
-  <span class="selo complementar">Fonte complementar: IBGE, Levantamento Sistemático da Produção Agrícola</span>
+  <span class="selo complementar">Fonte: IBGE, Levantamento Sistemático da Produção Agrícola</span>
   <h1>Estimativa da safra</h1>
   <p class="lead">Estimativas mensais do IBGE para a safra do ano em Mato Grosso do Sul. A cada mês o IBGE revisa a estimativa do ano; o painel guarda todas as divulgações. Dados como publicados, sem tratamento.</p>
   <dl class="meta"><div><dt>Última divulgação</dt><dd>${rotuloMes(ultimoMes)}</dd></div><div><dt>Recorte</dt><dd>estado de Mato Grosso do Sul</dd></div></dl>
 </header>
-
-<div class="aviso"><p>Para soja e milho, a referência deste painel é o SIGA-MS (Aprosoja/MS). <a href="./siga">Consultar a safra de soja e milho no SIGA-MS</a></p></div>
 
 ```js
 const inProd = selecao(produtos, {rotulo: "Produto", valor: produtos.includes("1.17 Soja") ? "1.17 Soja" : produtos[0], formato: nomeProduto, largura: "240px"});

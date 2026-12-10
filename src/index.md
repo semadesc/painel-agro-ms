@@ -39,11 +39,9 @@ const mapaInicio = mapaMS(geo, valores, {
 
 <section class="inicio-hero">
   <div class="inicio-texto">
-    <span class="selo">Base principal: SIGA-MS (Aprosoja/MS)</span>
     <h1>Painel Agropecuário <span class="nao-quebrar">de Mato Grosso do Sul</span></h1>
     <p class="lead">Consulte por município e por safra os dados de produção, preços e custos da agropecuária do estado, veja os mapas e baixe os arquivos.</p>
     <div class="consulta">${inConsulta}${abrir}</div>
-    <p class="inicio-credito">Os dados de soja e milho vêm do SIGA-MS, o Sistema de Informação Geográfica do Agronegócio, mantido pela Aprosoja/MS com apoio do Governo de Mato Grosso do Sul. IBGE, CONAB e MAPA aparecem como fontes complementares.</p>
   </div>
   <figure class="inicio-mapa">
     <div class="painel-cab">
@@ -71,7 +69,7 @@ display(html`<div class="ficha-rolagem"><table class="ficha">
 </table></div>`);
 ```
 
-## Fonte principal: SIGA-MS e Aprosoja/MS
+## SIGA-MS e Aprosoja/MS
 
 <div class="principais">
   <a class="entrada" href="./siga">
@@ -94,19 +92,17 @@ display(html`<div class="ficha-rolagem"><table class="ficha">
   </a>
 </div>
 
-## Fontes complementares
-
-<p class="nota" style="margin-top:-0.25rem">Dados oficiais de outras instituições, para os demais produtos e para comparação.</p>
+<h2 class="h2-azul">IBGE, CONAB e MAPA</h2>
 
 <table class="lista-fontes">
   <thead><tr><th>Fonte</th><th>Conjunto de dados</th><th>Dado mais recente</th></tr></thead>
   <tbody>
-    <tr><td>IBGE</td><td><a href="./lavouras">Lavouras</a> <span class="discreto">Produção Agrícola Municipal, por município, desde 1974</span></td><td>${resumo.complementares.pam ?? ""}</td></tr>
-    <tr><td>IBGE</td><td><a href="./pecuaria">Pecuária</a> <span class="discreto">Pesquisa da Pecuária Municipal, por município, desde 1974</span></td><td>${resumo.complementares.ppm ?? ""}</td></tr>
-    <tr><td>IBGE</td><td><a href="./florestas">Florestas plantadas</a> <span class="discreto">Extração Vegetal e Silvicultura, por município</span></td><td>${resumo.complementares.pevs ?? ""}</td></tr>
-    <tr><td>IBGE</td><td><a href="./lspa">Estimativa da safra</a> <span class="discreto">Levantamento Sistemático da Produção Agrícola, estado, mensal</span></td><td>${resumo.complementares.lspa ?? ""}</td></tr>
-    <tr><td>CONAB</td><td><a href="./conab">Grãos e cana-de-açúcar</a> <span class="discreto">Série histórica e levantamentos de safra, estado</span></td><td>${resumo.complementares.conab ?? ""}</td></tr>
-    <tr><td>MAPA</td><td><a href="./vbp">Valor Bruto da Produção</a> <span class="discreto">Lavouras e pecuária, estado, anual</span></td><td>${resumo.complementares.vbp ?? ""}</td></tr>
+    <tr><td>IBGE</td><td><a href="./lavouras">Lavouras</a> <span class="discreto">Produção Agrícola Municipal, por município, desde 1974</span></td><td>${resumo.outras.pam ?? ""}</td></tr>
+    <tr><td>IBGE</td><td><a href="./pecuaria">Pecuária</a> <span class="discreto">Pesquisa da Pecuária Municipal, por município, desde 1974</span></td><td>${resumo.outras.ppm ?? ""}</td></tr>
+    <tr><td>IBGE</td><td><a href="./florestas">Florestas plantadas</a> <span class="discreto">Extração Vegetal e Silvicultura, por município</span></td><td>${resumo.outras.pevs ?? ""}</td></tr>
+    <tr><td>IBGE</td><td><a href="./lspa">Estimativa da safra</a> <span class="discreto">Levantamento Sistemático da Produção Agrícola, estado, mensal</span></td><td>${resumo.outras.lspa ?? ""}</td></tr>
+    <tr><td>CONAB</td><td><a href="./conab">Grãos e cana-de-açúcar</a> <span class="discreto">Série histórica e levantamentos de safra, estado</span></td><td>${resumo.outras.conab ?? ""}</td></tr>
+    <tr><td>MAPA</td><td><a href="./vbp">Valor Bruto da Produção</a> <span class="discreto">Lavouras e pecuária, estado, anual</span></td><td>${resumo.outras.vbp ?? ""}</td></tr>
   </tbody>
 </table>
 

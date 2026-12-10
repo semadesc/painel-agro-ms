@@ -3,7 +3,7 @@
 - ficha da safra (SIGA-MS): total do estado na safra mais recente de cada cultura e na estimativa
 - valores municipais da safra mais recente de soja e de milho, para o mapa da página inicial
 - preço de referência e custo de produção mais recentes (Aprosoja/MS)
-- período mais recente de cada fonte complementar
+- período mais recente das demais fontes (IBGE, CONAB e MAPA)
 """
 import csv
 import glob
@@ -78,7 +78,7 @@ medias = ler("aprosoja/precos_medias.csv")
 ultima_cotacao = max((l["data"] for l in medias), default=None)
 
 
-# ---- fontes complementares ----
+# ---- IBGE, CONAB e MAPA ----
 def ultimo(pasta):
     arqs = sorted(glob.glob(str(DADOS / pasta / "*.csv")))
     return Path(arqs[-1]).stem.rsplit("_", 1)[-1] if arqs else None
@@ -98,7 +98,7 @@ print(json.dumps({
     "precos": precos,
     "ultima_cotacao": ultima_cotacao,
     "custos": custos,
-    "complementares": {
+    "outras": {
         "pam": ultimo("ibge/pam/lavouras"),
         "ppm": ultimo("ibge/ppm/rebanhos"),
         "pevs": ultimo("ibge/pevs/area_silvicultura"),

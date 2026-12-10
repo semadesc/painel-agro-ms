@@ -23,7 +23,7 @@ const maiorProdutor = (await consulta(db, `select localidade from siga where cat
 ```
 
 <header class="pagina-topo">
-  <span class="selo">Fonte principal: SIGA-MS (Aprosoja/MS)</span>
+  <span class="selo">Fonte: SIGA-MS (Aprosoja/MS)</span>
   <h1>Safra de soja e milho por município</h1>
   <p class="lead">Área plantada, produção e produtividade de soja e milho em cada município de Mato Grosso do Sul, por safra, segundo o Sistema de Informação Geográfica do Agronegócio (SIGA-MS). A safra mais recente pode ser uma estimativa e vem identificada como tal.</p>
   <dl class="meta">

@@ -23,13 +23,11 @@ const nomeSafra = (s) => (s === "UNICA" ? "Única" : s.replace(" SAFRA", " safra
 ```
 
 <header class="pagina-topo complementar">
-  <span class="selo complementar">Fonte complementar: CONAB</span>
+  <span class="selo complementar">Fonte: CONAB</span>
   <h1>Grãos e cana-de-açúcar</h1>
   <p class="lead">Estimativas da Companhia Nacional de Abastecimento para Mato Grosso do Sul. A série histórica traz o resultado de cada safra; os levantamentos trazem cada estimativa mensal divulgada durante a safra. Dados como publicados nos arquivos da CONAB, sem tratamento.</p>
   <dl class="meta"><div><dt>Recorte</dt><dd>estado de Mato Grosso do Sul</dd></div><div><dt>Unidades</dt><dd>mil hectares, mil toneladas e toneladas por hectare</dd></div></dl>
 </header>
-
-<div class="aviso"><p>Para soja e milho, a referência deste painel é o SIGA-MS (Aprosoja/MS). <a href="./siga">Consultar a safra de soja e milho no SIGA-MS</a></p></div>
 
 ```js
 const inArq = segmentado(["Grãos", "Cana-de-açúcar"], {rotulo: "Arquivo"});

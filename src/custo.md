@@ -15,7 +15,7 @@ const safrasTotais = (await consulta(db, `select min(safra) as a, max(safra) as 
 ```
 
 <header class="pagina-topo">
-  <span class="selo">Fonte principal: Aprosoja/MS</span>
+  <span class="selo">Fonte: Aprosoja/MS</span>
   <h1>Custo de produção de soja e milho</h1>
   <p class="lead">Custo de produção por hectare em Mato Grosso do Sul, com a composição por item de custo, segundo os levantamentos de custo de produção da Aprosoja/MS.</p>
   <dl class="meta">

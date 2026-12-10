@@ -18,7 +18,7 @@ const primeiraFonte = (await consulta(db, `select min(data) as d from fontes`))[
 ```
 
 <header class="pagina-topo">
-  <span class="selo">Fonte principal: Aprosoja/MS</span>
+  <span class="selo">Fonte: Aprosoja/MS</span>
   <h1>Preços de soja e milho</h1>
   <p class="lead">Preços diários pagos ao produtor em 12 praças de Mato Grosso do Sul, levantados pela Aprosoja/MS junto a diferentes fontes de mercado. A média de cada praça é a média simples das fontes disponíveis no dia, como a Aprosoja/MS publica.</p>
   <dl class="meta">

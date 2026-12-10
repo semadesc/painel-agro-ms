@@ -15,13 +15,13 @@ const codigoDe = new Map(geo.features.map((f) => [f.properties.name, String(f.pr
 ```
 
 <header class="pagina-topo complementar">
-  <span class="selo complementar">Fonte complementar: IBGE, Produção Agrícola Municipal</span>
+  <span class="selo complementar">Fonte: IBGE, Produção Agrícola Municipal</span>
   <h1>Lavouras</h1>
   <p class="lead">Área plantada, área colhida, quantidade produzida, rendimento médio e valor da produção das lavouras temporárias e permanentes, por município de Mato Grosso do Sul. Dados do IBGE como publicados, sem tratamento.</p>
   <dl class="meta"><div><dt>Anos</dt><dd>1974 a ${ultimo}</dd></div><div><dt>Recorte</dt><dd>79 municípios</dd></div></dl>
 </header>
 
-<div class="aviso"><p>Para soja e milho, a referência deste painel é o SIGA-MS (Aprosoja/MS). <a href="./siga">Consultar a safra de soja e milho no SIGA-MS</a></p></div>
+
 
 ```js
 const inConj = segmentado(CONJUNTOS, {rotulo: "Conjunto de dados", formato: (d) => d.nome});

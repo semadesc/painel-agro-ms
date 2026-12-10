@@ -1,6 +1,5 @@
 // Componentes comuns do painel: formatação, controles, mapa de MS, gráficos, tabelas e downloads.
-// Convenção de cores: verde = fonte principal (SIGA-MS e Aprosoja/MS); azul = fontes complementares
-// e elementos de interação. Os valores são exibidos como as fontes publicam, sem cálculo.
+// Convenção de cores: verde = SIGA-MS e Aprosoja/MS; azul = IBGE, CONAB e MAPA, e elementos de interação. Os valores são exibidos como as fontes publicam, sem cálculo.
 import * as Plot from "npm:@observablehq/plot";
 import * as d3 from "npm:d3";
 

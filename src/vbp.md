@@ -14,7 +14,7 @@ const notasFonte = (meta.notas_corrigido ?? []).filter((n) => n.startsWith("Font
 ```
 
 <header class="pagina-topo complementar">
-  <span class="selo complementar">Fonte complementar: MAPA</span>
+  <span class="selo complementar">Fonte: MAPA</span>
   <h1>Valor Bruto da Produção agropecuária</h1>
   <p class="lead">Valor Bruto da Produção (VBP) de Mato Grosso do Sul calculado pelo Ministério da Agricultura e Pecuária, por produto de lavoura e de pecuária, com a produção do IBGE e da CONAB e os preços recebidos pelos produtores.</p>
   <dl class="meta">
@@ -71,7 +71,7 @@ const graficoProdutos = barrasHorizontais(produtos, {x: "valor", y: "produto", l
 
 <div class="filtros">${inSerie}</div>
 
-<section class="painel complementar">
+<section class="painel">
   <h3>${serieNome.replace("Total (lavouras e pecuária)", "Lavouras e pecuária").replace("Total das lavouras", "Lavouras").replace("Total da pecuária", "Pecuária")}: VBP por ano</h3>
   <p class="painel-sub">Reais, ${b === "corrigido" ? `valores corrigidos pelo IGP-DI de ${meta.mes_referencia}` : "valores nominais"}. O ano em curso usa preços médios até o mês de referência.</p>
   ${colunasTempo(historico, {x: "ano", y: "valor", largura: width - 42, cor: COR.azul, unidade: "R$", formato: (v) => reais(v).replace(/,\d\d$/, "")})}

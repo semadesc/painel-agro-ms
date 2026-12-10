@@ -15,7 +15,7 @@ const codigoDe = new Map(geo.features.map((f) => [f.properties.name, String(f.pr
 ```
 
 <header class="pagina-topo complementar">
-  <span class="selo complementar">Fonte complementar: IBGE, Extração Vegetal e Silvicultura</span>
+  <span class="selo complementar">Fonte: IBGE, Extração Vegetal e Silvicultura</span>
   <h1>Florestas plantadas</h1>
   <p class="lead">Área de florestas plantadas por espécie e produção da silvicultura (madeira, carvão, lenha e outros), por município de Mato Grosso do Sul. Dados do IBGE como publicados, sem tratamento.</p>
   <dl class="meta"><div><dt>Anos</dt><dd>até ${ultimo}</dd></div><div><dt>Recorte</dt><dd>79 municípios</dd></div></dl>
