@@ -6,8 +6,7 @@ jobs:
     steps:
       - name: Listar arquivos de dados dos paineis da Aprosoja/MS (coleta autorizada)
         run: |
-          mkdir -p x && cd x
-          B=https://paineis.aprosojams.org.br
+          exit 0
           curl -sL -o raiz.html -w "raiz %{http_code} %{size_download}\n" "$B/" || true
           grep -oE 'href="[^"]*"' raiz.html | sort -u | head -60
           for p in preco-diario vbp custo-producao frete; do
@@ -18,11 +17,10 @@ jobs:
             done
             grep -ohE "fetch\(['\"][^'\"]+['\"]" $p/* 2>/dev/null | sort -u | sed "s/^/$p FETCH /"
           done
-      - name: Referencias a arquivos de dados nos scripts
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - name: Estrutura dos dados.json
         run: |
-          cd x
-          for p in vbp custo-producao frete preco-diario; do
-            echo "### $p"
-            grep -oE "['\"\`][^'\"\` ]+\.(json|csv|js)(\?[^'\"\` ]*)?['\"\`]" $p/painel.js | sort -u | head -20
-            grep -oE "https?://[a-zA-Z0-9./_?=&-]+" $p/painel.js $p/index.html | sort -u | head -15
-          done
+          for p in vbp custo-producao frete; do curl -sL -o $p.json "https://paineis.aprosojams.org.br/$p/dados.json"; ls -la $p.json; done
+          python3 repo/ferramentas/inspecionar_json.py vbp.json custo-producao.json frete.json
