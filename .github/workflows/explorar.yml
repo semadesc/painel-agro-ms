@@ -10,7 +10,7 @@ jobs:
           B=https://paineis.aprosojams.org.br
           curl -sL -o raiz.html -w "raiz %{http_code} %{size_download}\n" "$B/" || true
           grep -oE 'href="[^"]*"' raiz.html | sort -u | head -60
-          for p in produtividade preco-diario armazenagem vbp custo-producao frete enos risco-producao calculadora; do
+          for p in preco-diario vbp custo-producao frete; do
             mkdir -p $p
             curl -sL -o $p/index.html -w "$p index %{http_code} %{size_download}\n" "$B/$p/" || true
             for f in $(grep -oE '(src|href)="[^"]+\.(js|json|csv)[^"]*"' $p/index.html | sed -E 's/^(src|href)="//;s/"$//' | grep -v '^http' | sort -u); do
@@ -18,8 +18,11 @@ jobs:
             done
             grep -ohE "fetch\(['\"][^'\"]+['\"]" $p/* 2>/dev/null | sort -u | sed "s/^/$p FETCH /"
           done
-      - uses: actions/upload-artifact@v4
-        with:
-          name: explorar
-          path: x
-          retention-days: 1
+      - name: Referencias a arquivos de dados nos scripts
+        run: |
+          cd x
+          for p in vbp custo-producao frete preco-diario; do
+            echo "### $p"
+            grep -oE "['\"\`][^'\"\` ]+\.(json|csv|js)(\?[^'\"\` ]*)?['\"\`]" $p/painel.js | sort -u | head -20
+            grep -oE "https?://[a-zA-Z0-9./_?=&-]+" $p/painel.js $p/index.html | sort -u | head -15
+          done
