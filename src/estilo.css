@@ -95,23 +95,63 @@ h1, h2, h3, h4 { font-family: var(--sans-serif); color: var(--ms-grafite); text-
 .gov-data { margin-left: auto; font-size: var(--t-xs); text-align: right; line-height: 1.3; opacity: 0.92; }
 .gov-data strong { display: block; font-size: var(--t-s); font-weight: 600; }
 
-/* ----------------------------------------------------------- menu lateral */
+/* ----------------------------------------------------------- menu lateral
+   Entradas principais com nome e uma descrição curta embaixo; os grupos de fontes abrem e
+   fecham, e o grupo da página aberta já vem aberto. Os textos (nomes, descrições e etiquetas
+   de fonte) ficam em observablehq.config.js; aqui fica só a aparência. */
 #observablehq-sidebar { border-right: 1px solid var(--ms-linha); background: var(--ms-fundo); font-size: var(--t-s); }
 #observablehq-sidebar ol { margin: 0; }
-#observablehq-sidebar > ol:first-child { padding-top: 0.75rem; }
-#observablehq-sidebar .observablehq-link a { padding: 0.45rem 0.75rem 0.45rem 1.25rem; border-radius: 0 6px 6px 0; line-height: 1.35; }
-#observablehq-sidebar .observablehq-link-active a { color: var(--ms-azul); font-weight: 600; background: #fff; }
+#observablehq-sidebar > ol,
+#observablehq-sidebar > details { margin: 0 0 2px; padding: 0; border: 0; }
+#observablehq-sidebar > ol:first-child { position: relative; padding-top: 0.75rem; font-size: var(--t-s); font-weight: 600; }
+#observablehq-sidebar > details + ol { margin-top: 0.9rem; }
+#observablehq-sidebar .observablehq-link-active a { color: var(--ms-azul); background: #fff; }
 #observablehq-sidebar .observablehq-link-active::before { background: var(--ms-azul); width: 3px; }
-#observablehq-sidebar section { margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--ms-linha); }
-#observablehq-sidebar section > summary {
-  display: flex; align-items: center; gap: 8px; padding: 0 0.75rem 0.35rem 1.25rem; margin-left: -0.5rem;
-  font-size: 12.5px; font-weight: 600; color: var(--ms-cinza); line-height: 1.3; cursor: default;
+
+/* entradas principais e títulos dos grupos: nome em cima, descrição embaixo */
+#observablehq-sidebar > ol > li > a,
+#observablehq-sidebar > details > summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.5rem; align-items: center;
+  padding: 0.5rem 0.75rem 0.5rem 1.25rem; margin-left: -0.5rem; border-radius: 0 6px 6px 0;
+  font-size: var(--t-s); font-weight: 600; line-height: 1.3; color: var(--ms-grafite);
 }
-#observablehq-sidebar section > summary::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ms-azul); }
-#observablehq-sidebar section:first-of-type > summary::before { background: var(--ms-verde); }
-#observablehq-sidebar section:first-of-type .observablehq-link-active::before { background: var(--ms-verde); }
-#observablehq-sidebar section + ol { margin-top: 1rem; padding-top: 0.6rem; border-top: 1px solid var(--ms-linha); }
-#observablehq-sidebar > ol:first-child li:first-child a { font-weight: 700; color: var(--ms-grafite); }
+#observablehq-sidebar > ol:first-child > li > a { height: auto; padding-right: 2.25rem; }
+#observablehq-sidebar > details > summary { cursor: pointer; }
+#observablehq-sidebar > ol > li > a:hover,
+#observablehq-sidebar > details > summary:hover { color: var(--ms-azul); }
+#observablehq-sidebar > ol > li > a::after,
+#observablehq-sidebar > details > summary::after,
+#observablehq-sidebar > details > summary:hover::after {
+  position: static; grid-column: 1 / -1; grid-row: 2; width: auto; height: auto; margin-top: 2px; padding: 0;
+  background: none; -webkit-mask: none; mask: none; transform: none; transition: none;
+  font-size: 12.5px; font-weight: 400; line-height: 1.35; color: var(--ms-cinza);
+}
+/* seta do grupo (o Observable a desenha no ::after; aqui ela passa para o ::before) */
+#observablehq-sidebar > details > summary::before {
+  content: ""; grid-column: 2; grid-row: 1; width: 1rem; height: 1rem;
+  background: var(--ms-cinza-medio);
+  -webkit-mask: var(--theme-caret) center / contain no-repeat; mask: var(--theme-caret) center / contain no-repeat;
+  transform: rotate(-90deg);
+}
+#observablehq-sidebar > details[open] > summary::before { transform: none; }
+#observablehq-sidebar > details > summary:hover::before { background: var(--ms-azul); }
+@media (prefers-reduced-motion: no-preference) {
+  #observablehq-sidebar > details > summary::before { transition: transform 200ms ease; }
+}
+
+/* páginas de cada grupo, com uma linha-guia à esquerda e a fonte em etiqueta discreta */
+#observablehq-sidebar > details > ol { margin: 0.15rem 0 0.6rem 0.75rem; border-left: 1px solid var(--ms-linha); }
+#observablehq-sidebar > details li > a {
+  display: flex; align-items: baseline; gap: 0.75rem; margin-left: 0; padding: 0.38rem 0.75rem;
+  border-radius: 0 6px 6px 0; font-size: 13.5px; font-weight: 500; line-height: 1.35;
+}
+#observablehq-sidebar > details li > a::after {
+  margin-left: auto; font-size: 11.5px; font-weight: 500; letter-spacing: 0.02em; color: #6f7276;
+}
+#observablehq-sidebar > details li.observablehq-link-active::before { left: -2px; }
+#observablehq-sidebar > details:first-of-type .observablehq-link-active::before { background: var(--ms-verde); }
+#observablehq-sidebar a:focus-visible,
+#observablehq-sidebar summary:focus-visible { outline-offset: -2px; }
 
 /* ----------------------------------------------------------- topo de página */
 .pagina-topo { border-top: 4px solid var(--ms-verde); padding-top: 1.1rem; margin-bottom: 1.5rem; }
