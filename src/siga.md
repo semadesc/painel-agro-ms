@@ -5,7 +5,7 @@ toc: false
 
 ```js
 import {mapaMS, segmentado, selecao, figuras, tabela, colunasTempo, legenda, botao, baixarCSV, baixarPNG, baixarSVG,
-  consulta, inteiro, fmt, slug, COR, RAMPA_VERDE} from "./components/util.js";
+  consulta, inteiro, fmt, slug, COR, RAMPA_VERDE, larguraColuna} from "./components/util.js";
 const geo = await FileAttachment("data/ms_municipios.json").json();
 const db = await DuckDBClient.of({
   siga: inteiro(FileAttachment("data/siga_municipios.parquet")),
@@ -69,7 +69,7 @@ ${figuras([
 const linhas = await consulta(db, `select localidade, cod_ibge, periodo, valor, valor_num, unidade from siga where categoria = ? and variavel = ? and periodo = ? order by valor_num desc nulls last, localidade`, [cultura, variavel, safra]);
 const valores = new Map(linhas.map((d) => [String(d.cod_ibge), d]));
 const unidade = UNIDADE[variavel];
-const largMapa = Math.max(280, (width > 1100 ? (width - 20) * 7 / 12 : width) - 42);
+const largMapa = larguraColuna(width, 7 / 12);
 const mapa = mapaMS(geo, valores, {
   largura: largMapa, rampa: RAMPA_VERDE, unidade, selecionado: codigoDe.get(municipio),
   aoClicar: (cod, nome) => inMun.definir(nome),
@@ -82,7 +82,7 @@ const tab = tabela(linhas, {
   ],
   busca: {campo: "localidade", placeholder: "Buscar município"},
   ordem: {campo: "valor_num", sentido: -1},
-  alturaMax: Math.round(largMapa * 0.92)
+  alturaMax: Math.min(620, Math.round(largMapa * 0.95))
 });
 const nomeBase = `siga_${slug(cultura)}_${slug(variavel)}`;
 const fonteTexto = "Fonte: SIGA-MS, Aprosoja/MS. Painel Agropecuário de MS, SEMADESC.";

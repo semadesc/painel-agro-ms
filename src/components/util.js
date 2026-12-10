@@ -66,6 +66,13 @@ export async function inteiro(arquivo) {
   return {file: {name: arquivo.name, mimeType: arquivo.mimeType, url: async () => url, arrayBuffer: async () => buffer}};
 }
 
+// Largura útil de uma coluna da grade, descontando borda e preenchimento do painel (42 px).
+// As grades de duas colunas valem a partir de 1101 px de janela (ver estilo.css).
+export function larguraColuna(largura, fracao = 1, {lacuna = 20, desconto = 42, limite = 1101} = {}) {
+  const duas = typeof window !== "undefined" && window.matchMedia(`(min-width: ${limite}px)`).matches;
+  return Math.max(240, Math.floor((duas && fracao < 1 ? (largura - lacuna) * fracao : largura) - desconto));
+}
+
 // ---------------------------------------------------------------- elementos
 function el(tag, classe, texto) {
   const e = document.createElement(tag);

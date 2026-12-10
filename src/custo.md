@@ -5,7 +5,7 @@ toc: false
 
 ```js
 import {segmentado, selecao, figuras, tabela, colunasTempo, barrasHorizontais, legenda, botao, baixarCSV, baixarPNG, baixarSVG,
-  consulta, inteiro, fmt, fmt0, reais, slug, COR} from "./components/util.js";
+  consulta, inteiro, fmt, fmt0, reais, slug, COR, larguraColuna} from "./components/util.js";
 const db = await DuckDBClient.of({
   composicao: inteiro(FileAttachment("data/custo_composicao.parquet")),
   totais: inteiro(FileAttachment("data/custo_total.parquet")),
@@ -58,7 +58,7 @@ ${figuras([
 ])}
 
 ```js
-const graficoComp = barrasHorizontais(comp, {x: "valor", y: "item", comparar: anterior ? "anterior" : null, largura: width > 1100 ? (width - 20) * 7 / 12 - 42 : width - 42,
+const graficoComp = barrasHorizontais(comp, {x: "valor", y: "item", comparar: anterior ? "anterior" : null, largura: larguraColuna(width, 7 / 12),
   cor: COR.verde, unidade: "R$/ha", formato: (v) => fmt(v), margemEsquerda: 168});
 ```
 
@@ -74,8 +74,8 @@ const graficoComp = barrasHorizontais(comp, {x: "valor", y: "item", comparar: an
     <p class="painel-sub">Reais por hectare${anterior ? `, safra ${safra} e safra ${anterior}` : ""}.</p>
     ${tabela(comp, {colunas: [
       {campo: "item", titulo: "Item"},
-      {campo: "valor", titulo: `Safra ${safra}`, numero: true, formato: (v) => fmt(v)},
-      ...(anterior ? [{campo: "anterior", titulo: `Safra ${anterior}`, numero: true, formato: (v) => fmt(v)}] : [])
+      {campo: "valor", titulo: safra, numero: true, formato: (v) => fmt(v)},
+      ...(anterior ? [{campo: "anterior", titulo: anterior, numero: true, formato: (v) => fmt(v)}] : [])
     ], ordem: {campo: "valor", sentido: -1}, alturaMax: 560})}
     ${detalhe.length ? html`<h3 style="margin-top:1.25rem">Detalhe de outros variáveis</h3>
     <p class="painel-sub">Reais por hectare, safra ${safra}.</p>

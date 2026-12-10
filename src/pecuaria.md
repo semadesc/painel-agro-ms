@@ -5,7 +5,7 @@ toc: false
 
 ```js
 import {mapaMS, segmentado, selecao, tabela, colunasTempo, botao, baixarCSV, baixarSVG, baixarPNG, consulta, inteiro,
-  fmt, slug, COR, RAMPA_AZUL} from "./components/util.js";
+  fmt, slug, COR, RAMPA_AZUL, larguraColuna} from "./components/util.js";
 const geo = await FileAttachment("data/ms_municipios.json").json();
 const db = await DuckDBClient.of({rebanhos: inteiro(FileAttachment("data/ppm_rebanhos.parquet")), origem: inteiro(FileAttachment("data/ppm_origem_animal.parquet"))});
 const CONJUNTOS = [{"tabela": "rebanhos", "nome": "Efetivo dos rebanhos", "pesquisa": "Pesquisa da Pecuária Municipal (PPM)", "sidra": 3939, "link": "https://sidra.ibge.gov.br/tabela/3939", "rotuloLink": "Ver tabela no SIDRA", "categoria": "Tipo de rebanho", "padraoCat": "Bovino", "padraoVar": "Efetivo dos rebanhos", "sigilo": true, "fonte": "Fonte: IBGE, Pesquisa da Pecuária Municipal (PPM), tabela SIDRA 3939. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."}, {"tabela": "origem", "nome": "Produção de origem animal", "pesquisa": "Pesquisa da Pecuária Municipal (PPM)", "sidra": 74, "link": "https://sidra.ibge.gov.br/tabela/74", "rotuloLink": "Ver tabela no SIDRA", "categoria": "Produto", "padraoCat": "Leite", "padraoVar": "Produção de origem animal", "sigilo": true, "fonte": "Fonte: IBGE, Pesquisa da Pecuária Municipal (PPM), tabela SIDRA 74. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."}];
@@ -51,7 +51,7 @@ const ano = Generators.input(inAno);
 ```js
 const linhas = await consulta(db, `select localidade, cod_ibge, periodo, variavel, categoria, valor, valor_num, unidade from ${T} where categoria = ? and variavel = ? and periodo = ? order by valor_num desc nulls last, localidade`, [categoria, variavel, ano]);
 const unidade = linhas[0]?.unidade ?? "";
-const largMapa = Math.max(280, (width > 1100 ? (width - 20) * 7 / 12 : width) - 42);
+const largMapa = larguraColuna(width, 7 / 12);
 const mapa = mapaMS(geo, new Map(linhas.map((d) => [String(d.cod_ibge), d])), {
   largura: largMapa, rampa: RAMPA_AZUL, unidade, selecionado: codigoDe.get(municipio),
   aoClicar: (cod, nome) => inMun.definir(nome), descricao: `Mapa de ${categoria}, ${variavel}, ${ano}`
@@ -78,7 +78,7 @@ const fonteTexto = `Fonte: IBGE, ${conjunto.pesquisa}, tabela SIDRA ${conjunto.s
     ${tabela(linhas, {colunas: [
       {campo: "localidade", titulo: "Município"},
       {campo: "valor_num", titulo: unidade || "Valor", numero: true, formato: (v, l) => (v == null ? l.valor : fmt(v))}
-    ], busca: {campo: "localidade", placeholder: "Buscar município"}, ordem: {campo: "valor_num", sentido: -1}, alturaMax: Math.round(largMapa * 0.92)})}
+    ], busca: {campo: "localidade", placeholder: "Buscar município"}, ordem: {campo: "valor_num", sentido: -1}, alturaMax: Math.min(620, Math.round(largMapa * 0.95))})}
   </section>
 </div>
 

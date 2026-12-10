@@ -4,7 +4,7 @@ toc: false
 ---
 
 ```js
-import {segmentado, selecao, figuras, tabela, colunasTempo, botao, baixarCSV, baixarPNG, consulta, inteiro, fmt, slug, COR} from "./components/util.js";
+import {segmentado, selecao, figuras, tabela, colunasTempo, botao, baixarCSV, baixarPNG, consulta, inteiro, fmt, slug, COR, larguraColuna} from "./components/util.js";
 const db = await DuckDBClient.of({lspa: inteiro(FileAttachment("data/lspa.parquet"))});
 const produtos = (await consulta(db, `select distinct categoria from lspa order by categoria`)).map((d) => d.categoria);
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -58,7 +58,7 @@ const fig = (v, u) => (v == null ? null : u === "Quilogramas por Hectare" ? fmt(
 ${figuras(VARS.map((v) => ({rotulo: v, valor: fig(atual.get(v)?.valor_num, atual.get(v)?.unidade), unidade: {"Hectares": "ha", "Toneladas": "t", "Quilogramas por Hectare": "kg/ha"}[atual.get(v)?.unidade] ?? "", ativo: v === variavel})))}
 
 ```js
-const grafico = linhas.some((d) => d.valor_num != null) ? colunasTempo(linhas.filter((d) => d.valor_num != null), {x: "mes", y: "valor_num", largura: width > 1100 ? (width - 20) * 7 / 12 - 42 : width - 42, cor: COR.azul, unidade}) : html`<p class="nota">Sem registros para a seleção.</p>`;
+const grafico = linhas.some((d) => d.valor_num != null) ? colunasTempo(linhas.filter((d) => d.valor_num != null), {x: "mes", y: "valor_num", largura: larguraColuna(width, 7 / 12), cor: COR.azul, unidade}) : html`<p class="nota">Sem registros para a seleção.</p>`;
 ```
 
 <div class="colunas-mapa">

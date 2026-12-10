@@ -342,3 +342,11 @@ h1, h2, h3, h4 { font-family: var(--sans-serif); color: var(--ms-grafite); text-
 #observablehq-main h2.complementar-h2::before { background: var(--ms-azul); }
 a.botao { text-decoration: none; }
 .tabela thead th button:disabled { cursor: default; }
+.mapa-dica[hidden] { display: none !important; }
+#observablehq-main p:has(> .figuras), #observablehq-main p:has(> .tabela), #observablehq-main p:has(> .legenda),
+#observablehq-main p:has(> .mapa), #observablehq-main p:has(> svg) { max-width: none; }
+.colunas-ficha { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 20px; align-items: start; }
+@media (max-width: 1100px) { .colunas-ficha { grid-template-columns: minmax(0, 1fr); } }
+.inicio-hero { align-items: start; }
+.inicio-texto { padding-top: 0.5rem; }
+.inicio-texto h1 { max-width: none !important; font-size: 44px !important; }

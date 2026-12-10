@@ -4,7 +4,7 @@ toc: false
 ---
 
 ```js
-import {mapaMS, segmentado, selecao, fmt, reais, porExtenso, dataBR, COR, RAMPA_VERDE} from "./components/util.js";
+import {mapaMS, segmentado, selecao, fmt, reais, porExtenso, dataBR, COR, RAMPA_VERDE, larguraColuna} from "./components/util.js";
 const geo = await FileAttachment("data/ms_municipios.json").json();
 const resumo = await FileAttachment("data/inicio.json").json();
 const municipios = geo.features.map((f) => ({nome: f.properties.name, cod: String(f.properties.id)})).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
@@ -31,7 +31,7 @@ const UNID = {"Área plantada": "ha", "Produção": "t", "Produtividade": "sc/ha
 const dadosMapa = resumo.siga.mapa[cultura];
 const valores = new Map(Object.entries(dadosMapa?.valores ?? {}).map(([cod, v]) => [cod, {valor_num: v[CAMPO[variavel]] ?? null, localidade: nomeDe.get(cod)}]));
 const mapaInicio = mapaMS(geo, valores, {
-  largura: Math.max(280, (width > 1100 ? width * 6 / 11 - 32 : width) - 42), rampa: RAMPA_VERDE, unidade: UNID[variavel],
+  largura: larguraColuna(width, 6 / 11, {lacuna: 32}), rampa: RAMPA_VERDE, unidade: UNID[variavel],
   aoClicar: (cod) => (location.href = `./municipio?municipio=${cod}`),
   descricao: `Mapa de ${cultura.toLowerCase()}, ${variavel.toLowerCase()} por município, safra ${dadosMapa?.safra}, segundo o SIGA-MS`
 });
@@ -62,7 +62,7 @@ const mapaInicio = mapaMS(geo, valores, {
 const ficha = resumo.siga.ficha;
 const celula = (v, unidade) => (v == null ? html`<td>sem dado</td>` : html`<td>${extenso(v, unidade)}</td>`);
 display(html`<div class="ficha-rolagem"><table class="ficha">
-  <thead><tr><th></th>${ficha.map((c) => html`<th><span>${c.cultura}</span>Safra ${c.safra}${c.estimativa ? html`<br><em>estimativa</em>` : ""}</th>`)}</tr></thead>
+  <thead><tr><th></th>${ficha.map((c) => html`<th><span>${c.cultura}</span>Safra ${c.safra}${c.estimativa ? html` <em>estimativa</em>` : ""}</th>`)}</tr></thead>
   <tbody>
     <tr><th>Área plantada</th>${ficha.map((c) => celula(c.area, "hectares"))}</tr>
     <tr><th>Produção</th>${ficha.map((c) => celula(c.producao, "toneladas"))}</tr>

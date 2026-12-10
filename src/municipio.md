@@ -5,7 +5,7 @@ toc: false
 
 ```js
 import {mapaMS, selecao, figuras, tabela, colunasTempo, legenda, botao, baixarCSV, consulta, inteiro,
-  fmt, reais, dataBR, slug, COR, RAMPA_VERDE} from "./components/util.js";
+  fmt, reais, dataBR, slug, COR, RAMPA_VERDE, larguraColuna} from "./components/util.js";
 const geo = await FileAttachment("data/ms_municipios.json").json();
 const db = await DuckDBClient.of({
   siga: inteiro(FileAttachment("data/siga_municipios.parquet")),
@@ -38,7 +38,7 @@ const mun = Generators.input(inMun);
 ```js
 history.replaceState(null, "", `?municipio=${mun.cod}`);
 const localizador = mapaMS(geo, new Map([[mun.cod, {valor_num: 1}]]), {
-  largura: Math.min(300, width - 42), rampa: [COR.verde], selecionado: mun.cod, mostrarLegenda: false, mostrarDica: false,
+  largura: Math.min(300, larguraColuna(width, 3 / 12)), rampa: [COR.verde], selecionado: mun.cod, mostrarLegenda: false, mostrarDica: false,
   aoClicar: (cod) => inMun.definir(municipios.find((m) => m.cod === cod)), descricao: `Localização de ${mun.nome} em Mato Grosso do Sul`
 });
 const siga = await consulta(db, `
@@ -55,7 +55,7 @@ const estimativa = siga.find((d) => d.estimativa);
 const precoPraca = await consulta(db, `select produto, preco, data from precos where cod_ibge = ? and data = (select max(data) from precos where cod_ibge = ?)`, [mun.cod, mun.cod]);
 ```
 
-<div class="colunas-mapa" style="grid-template-columns: minmax(0, 3fr) minmax(0, 9fr)">
+<div class="colunas-ficha">
   <section class="painel">
     <h3>${mun.nome}</h3>
     <p class="painel-sub">Código IBGE ${mun.cod}. Clique no mapa para trocar de município.</p>
@@ -81,7 +81,7 @@ const precoPraca = await consulta(db, `select produto, preco, data from precos w
 ## Soja e milho no SIGA-MS
 
 ```js
-const largMetade = width > 1100 ? (width - 20) / 2 - 42 : width - 42;
+const largMetade = larguraColuna(width, 1 / 2);
 const serieSoja = siga.filter((d) => d.soja_producao != null).map((d) => ({...d, periodo: d.estimativa ? `${d.safra} (estimativa)` : d.safra})).reverse();
 const serieMilho = siga.filter((d) => d.milho_producao != null).map((d) => ({...d, periodo: d.safra})).reverse();
 const estimado = (d) => d.estimativa;
@@ -123,8 +123,9 @@ const lavouras = await consulta(db, `
     max(case when variavel = 'Área colhida' then valor_num end) as area,
     max(case when variavel = 'Quantidade produzida' then valor_num end) as quantidade,
     max(case when variavel = 'Quantidade produzida' then unidade end) as unidade,
-    max(case when variavel = 'Valor da produção' then valor_num end) as valor
-  from pam where cod_ibge = ? and periodo = ? and categoria <> 'Total' group by 1 having valor is not null order by valor desc`, [mun.cod, anoPam]);
+    max(case when variavel = 'Valor da produção' then valor_num end) as valor_producao
+  from pam where cod_ibge = ? and periodo = ? and categoria <> 'Total' group by 1
+  having max(case when variavel = 'Valor da produção' then valor_num end) is not null order by valor_producao desc`, [mun.cod, anoPam]);
 const rebanhos = await consulta(db, `select categoria as tipo, valor_num as efetivo, valor from rebanhos where cod_ibge = ? and periodo = ? and categoria <> 'Total' order by valor_num desc nulls last`, [mun.cod, anoPpm]);
 const florestas = await consulta(db, `select categoria as especie, valor_num as area, valor from floresta where cod_ibge = ? and periodo = ? and categoria <> 'Total' and variavel not like '%percentual%' order by valor_num desc nulls last`, [mun.cod, anoPevs]);
 ```
@@ -139,8 +140,8 @@ const florestas = await consulta(db, `select categoria as especie, valor_num as 
       {campo: "produto", titulo: "Produto"},
       {campo: "area", titulo: "Área colhida (ha)", numero: true, formato: fmt},
       {campo: "quantidade", titulo: "Quantidade", numero: true, formato: (v, l) => (v == null ? "" : `${fmt(v)} ${(l.unidade ?? "").toLowerCase()}`)},
-      {campo: "valor", titulo: "Valor (mil R$)", numero: true, formato: fmt}
-    ], ordem: {campo: "valor", sentido: -1}, alturaMax: 420, vazio: "Sem registro na PAM."})}
+      {campo: "valor_producao", titulo: "Valor (mil R$)", numero: true, formato: fmt}
+    ], ordem: {campo: "valor_producao", sentido: -1}, alturaMax: 420, vazio: "Sem registro na PAM."})}
     <p class="fonte"><a href="./lavouras">Abrir lavouras de todos os municípios</a></p>
   </section>
   <section class="painel">
@@ -162,7 +163,7 @@ const florestas = await consulta(db, `select categoria as especie, valor_num as 
   ], `siga_${slug(mun.nome)}.csv`))}
   ${botao(`Lavouras ${anoPam} (CSV)`, () => baixarCSV(lavouras.map((d) => ({...d, municipio: mun.nome, ano: anoPam})), [
     {campo: "municipio", titulo: "Município"}, {campo: "ano", titulo: "Ano"}, {campo: "produto", titulo: "Produto"}, {campo: "area", titulo: "Área colhida (ha)"},
-    {campo: "quantidade", titulo: "Quantidade produzida"}, {campo: "unidade", titulo: "Unidade da quantidade"}, {campo: "valor", titulo: "Valor da produção (mil R$)"}
+    {campo: "quantidade", titulo: "Quantidade produzida"}, {campo: "unidade", titulo: "Unidade da quantidade"}, {campo: "valor_producao", titulo: "Valor da produção (mil R$)"}
   ], `pam_${slug(mun.nome)}_${anoPam}.csv`))}
   ${botao(`Rebanhos ${anoPpm} (CSV)`, () => baixarCSV(rebanhos.map((d) => ({...d, municipio: mun.nome, ano: anoPpm})), [
     {campo: "municipio", titulo: "Município"}, {campo: "ano", titulo: "Ano"}, {campo: "tipo", titulo: "Rebanho"}, {campo: "valor", titulo: "Efetivo (cabeças)"}
