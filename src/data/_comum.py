@@ -72,3 +72,28 @@ def gravar(tabela: pa.Table) -> None:
     buf = pa.BufferOutputStream()
     pq.write_table(tabela, buf, compression="zstd")
     sys.stdout.buffer.write(buf.getvalue().to_pybytes())
+
+
+def aprosoja(arquivo: str, numericas=("valor", "preco")) -> None:
+    """Converte um CSV da Aprosoja/MS em Parquet (colunas numéricas como número)."""
+    with open(DADOS / "aprosoja" / arquivo, encoding="utf-8") as f:
+        linhas = list(csv.DictReader(f))
+    col = {k: [numero(r[k]) if k in numericas else r[k] for r in linhas] for k in (linhas[0] if linhas else [])}
+    gravar(pa.table(col))
+
+
+def siga_municipal() -> None:
+    """SIGA-MS por município no mesmo formato das tabelas municipais do IBGE."""
+    with open(DADOS / "aprosoja" / "siga_municipios.csv", encoding="utf-8") as f:
+        linhas = list(csv.DictReader(f))
+    col = {k: [] for k in ["periodo", "cod_ibge", "localidade", "variavel", "categoria", "unidade", "valor", "valor_num"]}
+    for r in linhas:
+        col["periodo"].append(r["safra"] + (" (estimativa)" if r["situacao"] == "estimativa" else ""))
+        col["cod_ibge"].append(r["cod_ibge"])
+        col["localidade"].append(r["municipio"])
+        col["variavel"].append(r["variavel"])
+        col["categoria"].append(r["cultura"])
+        col["unidade"].append(r["unidade"])
+        col["valor"].append(r["valor"])
+        col["valor_num"].append(numero(r["valor"]))
+    gravar(pa.table(col))

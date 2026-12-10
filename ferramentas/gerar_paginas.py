@@ -14,7 +14,8 @@ PAGINAS = {
         "anexos": {"pam": "data/pam.parquet"},
         "conjuntos": [
             {"tabela": "pam", "nome": "Lavouras temporárias e permanentes", "pesquisa": "Produção Agrícola Municipal (PAM)", "sidra": 5457,
-             "categoria": "Produto", "padraoCat": "Soja (em grão)", "padraoVar": "Quantidade produzida"},
+             "categoria": "Produto", "padraoCat": "Soja (em grão)", "padraoVar": "Quantidade produzida", "sigilo": True,
+             "fonte": "Fonte: IBGE, Produção Agrícola Municipal (PAM), tabela SIDRA 5457. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."},
         ],
     },
     "pecuaria": {
@@ -23,9 +24,11 @@ PAGINAS = {
         "anexos": {"rebanhos": "data/ppm_rebanhos.parquet", "origem": "data/ppm_origem_animal.parquet"},
         "conjuntos": [
             {"tabela": "rebanhos", "nome": "Efetivo dos rebanhos", "pesquisa": "Pesquisa da Pecuária Municipal (PPM)", "sidra": 3939,
-             "categoria": "Tipo de rebanho", "padraoCat": "Bovino", "padraoVar": "Efetivo dos rebanhos"},
+             "categoria": "Tipo de rebanho", "padraoCat": "Bovino", "padraoVar": "Efetivo dos rebanhos", "sigilo": True,
+             "fonte": "Fonte: IBGE, Pesquisa da Pecuária Municipal (PPM), tabela SIDRA 3939. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."},
             {"tabela": "origem", "nome": "Produção de origem animal", "pesquisa": "Pesquisa da Pecuária Municipal (PPM)", "sidra": 74,
-             "categoria": "Produto", "padraoCat": "Leite", "padraoVar": "Produção de origem animal"},
+             "categoria": "Produto", "padraoCat": "Leite", "padraoVar": "Produção de origem animal", "sigilo": True,
+             "fonte": "Fonte: IBGE, Pesquisa da Pecuária Municipal (PPM), tabela SIDRA 74. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."},
         ],
     },
     "florestas": {
@@ -34,9 +37,22 @@ PAGINAS = {
         "anexos": {"area": "data/pevs_area.parquet", "producao": "data/pevs_producao.parquet"},
         "conjuntos": [
             {"tabela": "area", "nome": "Área de florestas plantadas", "pesquisa": "Produção da Extração Vegetal e da Silvicultura (PEVS)", "sidra": 5930,
-             "categoria": "Espécie florestal", "padraoCat": "Eucalipto", "padraoVar": "Área total existente em 31/12 dos efetivos da silvicultura"},
+             "categoria": "Espécie florestal", "padraoCat": "Eucalipto", "padraoVar": "Área total existente em 31/12 dos efetivos da silvicultura", "sigilo": True,
+             "fonte": "Fonte: IBGE, Produção da Extração Vegetal e da Silvicultura (PEVS), tabela SIDRA 5930. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."},
             {"tabela": "producao", "nome": "Produção da silvicultura", "pesquisa": "Produção da Extração Vegetal e da Silvicultura (PEVS)", "sidra": 291,
-             "categoria": "Produto", "padraoCat": "1.3 - Madeira em tora", "padraoVar": "Quantidade produzida na silvicultura"},
+             "categoria": "Produto", "padraoCat": "1.3 - Madeira em tora", "padraoVar": "Quantidade produzida na silvicultura", "sigilo": True,
+             "fonte": "Fonte: IBGE, Produção da Extração Vegetal e da Silvicultura (PEVS), tabela SIDRA 291. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."},
+        ],
+    },
+    "siga": {
+        "titulo": "Soja e milho por município (SIGA-MS)",
+        "intro": "Área plantada, produção e produtividade de soja e milho por município de Mato Grosso do Sul, por safra, segundo o Sistema de Informação Geográfica do Agronegócio (SIGA-MS). A safra mais recente pode ser estimativa e é identificada como tal.",
+        "origem": "Dados da Aprosoja/MS (SIGA-MS) como publicados, sem tratamento.",
+        "anexos": {"siga": "data/siga_municipios.parquet"},
+        "conjuntos": [
+            {"tabela": "siga", "nome": "Soja e milho", "categoria": "Cultura", "padraoCat": "Soja", "padraoVar": "Produção",
+             "rotuloPeriodo": "Safra", "sigilo": False,
+             "fonte": "Fonte: Aprosoja/MS, SIGA-MS, painel de produtividade (paineis.aprosojams.org.br/produtividade). Ausência de registro indica dado não publicado pela fonte."},
         ],
     },
 }
@@ -47,7 +63,7 @@ title: __TITULO__
 
 # __TITULO__
 
-<p class="nota">__INTRO__ Dados do IBGE como publicados, sem tratamento.</p>
+<p class="nota">__INTRO__ __ORIGEM__</p>
 
 ```js
 import {mapaMunicipal, baixarCSV, baixarSVG, baixarPNG, botao, fmt, slug, consulta, inteiro} from "./components/util.js";
@@ -73,7 +89,7 @@ const variavel = Generators.input(inVar);
 
 ```js
 const anos = (await consulta(db, `select distinct periodo from ${T} where categoria = ? and variavel = ? order by periodo desc`, [categoria, variavel])).map((d) => d.periodo);
-const inAno = Inputs.select(anos, {label: "Ano"});
+const inAno = Inputs.select(anos, {label: conjunto.rotuloPeriodo ?? "Ano"});
 const ano = Generators.input(inAno);
 ```
 
@@ -91,7 +107,7 @@ const tabela = Inputs.table(linhas, {
   rows: 22, layout: "auto"
 });
 const colunasCSV = [
-  {campo: "localidade", titulo: "Município"}, {campo: "cod_ibge", titulo: "Código IBGE"}, {campo: "periodo", titulo: "Ano"},
+  {campo: "localidade", titulo: "Município"}, {campo: "cod_ibge", titulo: "Código IBGE"}, {campo: "periodo", titulo: conjunto.rotuloPeriodo ?? "Ano"},
   {campo: "categoria", titulo: conjunto.categoria}, {campo: "variavel", titulo: "Variável"},
   {campo: "valor", titulo: "Valor"}, {campo: "unidade", titulo: "Unidade"}
 ];
@@ -101,7 +117,7 @@ const nomeBase = `${slug(conjunto.nome)}_${slug(categoria)}_${slug(variavel)}`;
 <div class="grid grid-cols-2">
   <div class="card">
     <h2>${categoria}, ${ano}</h2>
-    <p class="fonte">${variavel}${unidade ? ` (${unidade})` : ""}. Municípios em cinza: sem registro na pesquisa ou valor sob sigilo.</p>
+    <p class="fonte">${variavel}${unidade ? ` (${unidade})` : ""}. Municípios em cinza: sem registro${conjunto.sigilo ? " na pesquisa ou valor sob sigilo" : ""}.</p>
     ${mapa}
     <div class="botoes">${botao("Baixar mapa (PNG)", () => baixarPNG(mapa, `mapa_${nomeBase}_${ano}.png`))}${botao("Baixar mapa (SVG)", () => baixarSVG(mapa, `mapa_${nomeBase}_${ano}.svg`))}</div>
   </div>
@@ -128,10 +144,10 @@ const serie = [...await consulta(db, `select localidade, cod_ibge, periodo, vari
 
 <div class="card">
   <h2>${municipio}: ${categoria}</h2>
-  <p class="fonte">${variavel}. Anos sem barra: sem registro na pesquisa.${variavel.startsWith("Valor") ? " Valores em moeda corrente de cada ano, sem correção; ver a coluna Unidade do arquivo." : ""}</p>
+  <p class="fonte">${variavel}. ${conjunto.rotuloPeriodo === "Safra" ? "Safras" : "Anos"} sem barra: sem registro.${variavel.startsWith("Valor") ? " Valores em moeda corrente de cada ano, sem correção; ver a coluna Unidade do arquivo." : ""}</p>
   ${serie.length ? resize((w) => Plot.plot({
-    width: w, height: 300, marginLeft: 70,
-    x: {label: null, type: "band", tickFormat: (d) => (serie.length > 15 && Number(d) % (w < 600 ? 10 : 5) !== 0 ? "" : d)},
+    width: w, height: 300, marginLeft: 70, marginBottom: w < 700 && isNaN(Number(serie[0].periodo)) ? 60 : 30,
+    x: {label: null, type: "band", tickRotate: w < 700 && isNaN(Number(serie[0].periodo)) ? -45 : 0, tickFormat: (d) => (serie.length > 15 && Number(d) % (w < 600 ? 10 : 5) !== 0 ? "" : d)},
     y: {label: serie.at(-1).unidade, grid: true, tickFormat: (v) => fmt(v)},
     marks: [
       Plot.barY(serie.filter((d) => d.valor_num != null), {x: "periodo", y: "valor_num", fill: "#004f9f", tip: {format: {y: (v) => fmt(v)}}}),
@@ -141,7 +157,7 @@ const serie = [...await consulta(db, `select localidade, cod_ibge, periodo, vari
   <div class="botoes">${botao("Baixar série do município (CSV)", () => baixarCSV(serie, colunasCSV, `${nomeBase}_${slug(municipio)}.csv`))}</div>
 </div>
 
-<p class="fonte">Fonte: IBGE, ${conjunto.pesquisa}, tabela SIDRA ${conjunto.sidra}. Ausência de registro equivale a zero; "X" indica valor sob sigilo.</p>
+<p class="fonte">${conjunto.fonte}</p>
 '''
 
 
@@ -153,6 +169,7 @@ def js_obj(d: dict) -> str:
 for nome, p in PAGINAS.items():
     anexos = ", ".join(f'{k}: inteiro(FileAttachment("{v}"))' for k, v in p["anexos"].items())
     texto = (MODELO.replace("__TITULO__", p["titulo"]).replace("__INTRO__", p["intro"])
+             .replace("__ORIGEM__", p.get("origem", "Dados do IBGE como publicados, sem tratamento."))
              .replace("__ANEXOS__", anexos).replace("__CONJUNTOS__", js_obj(p["conjuntos"])))
     (SRC / f"{nome}.md").write_text(texto, encoding="utf-8")
     print("gerada", nome)

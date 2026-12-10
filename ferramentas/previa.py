@@ -7,7 +7,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-PAGINAS = ["index", "lavouras", "pecuaria", "florestas", "conab", "lspa", "dados"]
+PAGINAS = ["index", "lavouras", "pecuaria", "florestas", "conab", "lspa", "siga", "precos", "dados"]
 saida = Path(sys.argv[1])
 saida.mkdir(parents=True, exist_ok=True)
 log = []

@@ -9,6 +9,8 @@ export default {
     {name: "Florestas plantadas", path: "/florestas"},
     {name: "Safra de grãos e cana (CONAB)", path: "/conab"},
     {name: "Estimativa da safra (LSPA)", path: "/lspa"},
+    {name: "Soja e milho por município (SIGA-MS)", path: "/siga"},
+    {name: "Preços de soja e milho", path: "/precos"},
     {name: "Downloads e fontes", path: "/dados"}
   ],
   style: "estilo.css",

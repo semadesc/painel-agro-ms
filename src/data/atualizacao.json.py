@@ -13,6 +13,16 @@ def ultimo(pasta):
     return Path(arqs[-1]).stem.rsplit("_", 1)[-1] if arqs else None
 
 
+def ultima_coluna(arquivo, coluna):
+    import csv
+    caminho = DADOS / arquivo
+    if not caminho.exists():
+        return None
+    with open(caminho, encoding="utf-8") as f:
+        valores = [r[coluna] for r in csv.DictReader(f)]
+    return max(valores) if valores else None
+
+
 ms = timezone(timedelta(hours=-4))
 print(json.dumps({
     "gerado_em": datetime.now(ms).strftime("%d/%m/%Y %H:%M"),
@@ -20,4 +30,6 @@ print(json.dumps({
     "ppm": ultimo("ibge/ppm/rebanhos"),
     "pevs": ultimo("ibge/pevs/area_silvicultura"),
     "lspa": ultimo("ibge/lspa/estimativa_safra"),
+    "siga": ultima_coluna("aprosoja/siga_municipios.csv", "safra"),
+    "precos": ultima_coluna("aprosoja/precos_medias.csv", "data"),
 }, ensure_ascii=False))

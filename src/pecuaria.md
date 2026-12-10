@@ -10,7 +10,7 @@ title: Pecuária
 import {mapaMunicipal, baixarCSV, baixarSVG, baixarPNG, botao, fmt, slug, consulta, inteiro} from "./components/util.js";
 const geo = await FileAttachment("data/ms_municipios.json").json();
 const db = await DuckDBClient.of({rebanhos: inteiro(FileAttachment("data/ppm_rebanhos.parquet")), origem: inteiro(FileAttachment("data/ppm_origem_animal.parquet"))});
-const CONJUNTOS = [{"tabela": "rebanhos", "nome": "Efetivo dos rebanhos", "pesquisa": "Pesquisa da Pecuária Municipal (PPM)", "sidra": 3939, "categoria": "Tipo de rebanho", "padraoCat": "Bovino", "padraoVar": "Efetivo dos rebanhos"}, {"tabela": "origem", "nome": "Produção de origem animal", "pesquisa": "Pesquisa da Pecuária Municipal (PPM)", "sidra": 74, "categoria": "Produto", "padraoCat": "Leite", "padraoVar": "Produção de origem animal"}];
+const CONJUNTOS = [{"tabela": "rebanhos", "nome": "Efetivo dos rebanhos", "pesquisa": "Pesquisa da Pecuária Municipal (PPM)", "sidra": 3939, "categoria": "Tipo de rebanho", "padraoCat": "Bovino", "padraoVar": "Efetivo dos rebanhos", "sigilo": true, "fonte": "Fonte: IBGE, Pesquisa da Pecuária Municipal (PPM), tabela SIDRA 3939. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."}, {"tabela": "origem", "nome": "Produção de origem animal", "pesquisa": "Pesquisa da Pecuária Municipal (PPM)", "sidra": 74, "categoria": "Produto", "padraoCat": "Leite", "padraoVar": "Produção de origem animal", "sigilo": true, "fonte": "Fonte: IBGE, Pesquisa da Pecuária Municipal (PPM), tabela SIDRA 74. Ausência de registro equivale a zero; \"X\" indica valor sob sigilo."}];
 ```
 
 ```js
@@ -30,7 +30,7 @@ const variavel = Generators.input(inVar);
 
 ```js
 const anos = (await consulta(db, `select distinct periodo from ${T} where categoria = ? and variavel = ? order by periodo desc`, [categoria, variavel])).map((d) => d.periodo);
-const inAno = Inputs.select(anos, {label: "Ano"});
+const inAno = Inputs.select(anos, {label: conjunto.rotuloPeriodo ?? "Ano"});
 const ano = Generators.input(inAno);
 ```
 
@@ -48,7 +48,7 @@ const tabela = Inputs.table(linhas, {
   rows: 22, layout: "auto"
 });
 const colunasCSV = [
-  {campo: "localidade", titulo: "Município"}, {campo: "cod_ibge", titulo: "Código IBGE"}, {campo: "periodo", titulo: "Ano"},
+  {campo: "localidade", titulo: "Município"}, {campo: "cod_ibge", titulo: "Código IBGE"}, {campo: "periodo", titulo: conjunto.rotuloPeriodo ?? "Ano"},
   {campo: "categoria", titulo: conjunto.categoria}, {campo: "variavel", titulo: "Variável"},
   {campo: "valor", titulo: "Valor"}, {campo: "unidade", titulo: "Unidade"}
 ];
@@ -58,7 +58,7 @@ const nomeBase = `${slug(conjunto.nome)}_${slug(categoria)}_${slug(variavel)}`;
 <div class="grid grid-cols-2">
   <div class="card">
     <h2>${categoria}, ${ano}</h2>
-    <p class="fonte">${variavel}${unidade ? ` (${unidade})` : ""}. Municípios em cinza: sem registro na pesquisa ou valor sob sigilo.</p>
+    <p class="fonte">${variavel}${unidade ? ` (${unidade})` : ""}. Municípios em cinza: sem registro${conjunto.sigilo ? " na pesquisa ou valor sob sigilo" : ""}.</p>
     ${mapa}
     <div class="botoes">${botao("Baixar mapa (PNG)", () => baixarPNG(mapa, `mapa_${nomeBase}_${ano}.png`))}${botao("Baixar mapa (SVG)", () => baixarSVG(mapa, `mapa_${nomeBase}_${ano}.svg`))}</div>
   </div>
@@ -85,10 +85,10 @@ const serie = [...await consulta(db, `select localidade, cod_ibge, periodo, vari
 
 <div class="card">
   <h2>${municipio}: ${categoria}</h2>
-  <p class="fonte">${variavel}. Anos sem barra: sem registro na pesquisa.${variavel.startsWith("Valor") ? " Valores em moeda corrente de cada ano, sem correção; ver a coluna Unidade do arquivo." : ""}</p>
+  <p class="fonte">${variavel}. ${conjunto.rotuloPeriodo === "Safra" ? "Safras" : "Anos"} sem barra: sem registro.${variavel.startsWith("Valor") ? " Valores em moeda corrente de cada ano, sem correção; ver a coluna Unidade do arquivo." : ""}</p>
   ${serie.length ? resize((w) => Plot.plot({
-    width: w, height: 300, marginLeft: 70,
-    x: {label: null, type: "band", tickFormat: (d) => (serie.length > 15 && Number(d) % (w < 600 ? 10 : 5) !== 0 ? "" : d)},
+    width: w, height: 300, marginLeft: 70, marginBottom: w < 700 && isNaN(Number(serie[0].periodo)) ? 60 : 30,
+    x: {label: null, type: "band", tickRotate: w < 700 && isNaN(Number(serie[0].periodo)) ? -45 : 0, tickFormat: (d) => (serie.length > 15 && Number(d) % (w < 600 ? 10 : 5) !== 0 ? "" : d)},
     y: {label: serie.at(-1).unidade, grid: true, tickFormat: (v) => fmt(v)},
     marks: [
       Plot.barY(serie.filter((d) => d.valor_num != null), {x: "periodo", y: "valor_num", fill: "#004f9f", tip: {format: {y: (v) => fmt(v)}}}),
@@ -98,4 +98,4 @@ const serie = [...await consulta(db, `select localidade, cod_ibge, periodo, vari
   <div class="botoes">${botao("Baixar série do município (CSV)", () => baixarCSV(serie, colunasCSV, `${nomeBase}_${slug(municipio)}.csv`))}</div>
 </div>
 
-<p class="fonte">Fonte: IBGE, ${conjunto.pesquisa}, tabela SIDRA ${conjunto.sidra}. Ausência de registro equivale a zero; "X" indica valor sob sigilo.</p>
+<p class="fonte">${conjunto.fonte}</p>

@@ -1,0 +1,150 @@
+"""Coleta os dados dos painéis da Aprosoja/MS (SIGA-MS e preços), com autorização da entidade.
+
+Fontes (arquivos de dados que os próprios painéis carregam):
+  - produtividade: https://paineis.aprosojams.org.br/produtividade/dados.js
+  - preço diário:  https://paineis.aprosojams.org.br/preco-diario/dados.json
+
+Saída em data/aprosoja/:
+  - siga_municipios.csv  safra, situacao, cod_ibge, municipio, cultura, variavel, unidade, valor
+  - siga_estado.csv      safra, situacao, cultura, variavel, unidade, valor
+  - precos_medias.csv    data, cod_ibge, praca, produto, preco   (média das fontes, como publicada)
+  - precos_fontes.csv    data, cod_ibge, praca, produto, fonte, preco
+Os arquivos de preço são acumulados: datas antigas que saírem do arquivo da fonte são mantidas.
+Nenhum valor é recalculado; apenas a estrutura é convertida para tabela.
+"""
+import csv
+import json
+import re
+import sys
+import unicodedata
+from pathlib import Path
+
+import requests
+
+RAIZ = Path(__file__).resolve().parents[1]
+SAIDA = RAIZ / "data" / "aprosoja"
+BASE = "https://paineis.aprosojams.org.br"
+CAB = {"User-Agent": "Painel Agropecuario SEMADESC (coleta autorizada)"}
+
+VARIAVEIS = {"area": ("Área plantada", "Hectares"),
+             "producao": ("Produção", "Toneladas"),
+             "produtividade": ("Produtividade", "Sacas por hectare")}
+CULTURAS = {"soja": "Soja", "milho": "Milho"}
+# nomes abreviados usados pela fonte
+APELIDOS = {"guialopes": "guialopesdalaguna"}
+
+
+def chave(nome):
+    t = unicodedata.normalize("NFKD", nome).encode("ascii", "ignore").decode().lower()
+    t = re.sub(r"[^a-z]", "", t)
+    return APELIDOS.get(t, t)
+
+
+def codigos():
+    geo = json.loads((RAIZ / "src" / "data" / "ms_municipios.json").read_text(encoding="utf-8"))
+    return {chave(f["properties"]["name"]): f["properties"]["id"] for f in geo["features"]}
+
+
+def baixar(caminho):
+    r = requests.get(f"{BASE}/{caminho}", headers=CAB, timeout=120)
+    r.raise_for_status()
+    r.encoding = "utf-8"
+    return r.text
+
+
+def objetos_js(texto):
+    """Lê as declarações 'const NOME = {...};' de um arquivo .js de dados."""
+    dec, objs = json.JSONDecoder(), {}
+    for m in re.finditer(r"(?:const|var|let)\s+(\w+)\s*=\s*", texto):
+        objs[m.group(1)], _ = dec.raw_decode(texto, m.end())
+    return objs
+
+
+def safra_curta(s):
+    a, b = re.search(r"(\d{4})/(\d{4})", s).groups()
+    return f"{a}/{b[2:]}"
+
+
+def gravar(nome, campos, linhas):
+    with open(SAIDA / nome, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=campos)
+        w.writeheader()
+        w.writerows(linhas)
+    print(f"  {nome}: {len(linhas)} linhas")
+
+
+def acumular(nome, campos, chaves, novas):
+    arq = SAIDA / nome
+    atuais = {}
+    if arq.exists():
+        with open(arq, encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                atuais[tuple(r[k] for k in chaves)] = r
+    for r in novas:
+        atuais[tuple(str(r[k]) for k in chaves)] = r
+    linhas = sorted(atuais.values(), key=lambda r: tuple(str(r[k]) for k in chaves))
+    gravar(nome, campos, linhas)
+
+
+def produtividade(cods):
+    print("[aprosoja] produtividade (SIGA-MS)")
+    o = objetos_js(baixar("produtividade/dados.js"))
+    estimativas = set(o.get("ESTIMATIVAS", []))
+    sem_codigo = set()
+    mun, est = [], []
+
+    def linhas_de(registro, safra):
+        for k, v in registro.items():
+            var, cult = k.rsplit("_", 1)
+            if v is None or var not in VARIAVEIS or cult not in CULTURAS:
+                continue
+            yield {"safra": safra_curta(safra), "situacao": "estimativa" if safra in estimativas else "consolidada",
+                   "cultura": CULTURAS[cult], "variavel": VARIAVEIS[var][0], "unidade": VARIAVEIS[var][1], "valor": v}
+
+    for municipio, safras in o["ALL"].items():
+        cod = cods.get(chave(municipio))
+        if not cod:
+            sem_codigo.add(municipio)
+        for safra, reg in safras.items():
+            for l in linhas_de(reg, safra):
+                mun.append({**l, "cod_ibge": cod or "", "municipio": municipio})
+    for safra, reg in o.get("ESTADO", {}).items():
+        est.extend(linhas_de(reg, safra))
+    if sem_codigo:
+        print("  AVISO: municípios sem código IBGE:", ", ".join(sorted(sem_codigo)))
+    gravar("siga_municipios.csv", ["safra", "situacao", "cod_ibge", "municipio", "cultura", "variavel", "unidade", "valor"], mun)
+    gravar("siga_estado.csv", ["safra", "situacao", "cultura", "variavel", "unidade", "valor"], est)
+
+
+def precos(cods):
+    print("[aprosoja] preço diário")
+    p = json.loads(baixar("preco-diario/dados.json"))
+    datas, pracas, fontes = p["datas"], p["pracas"], p["fontes"]
+    cod = {pr: cods.get(chave(pr), "") for pr in pracas}
+    medias, por_fonte = [], []
+    # hist: [data, praça, ?, ?, média soja, média milho]; usamos só as médias das fontes
+    for r in p.get("hist", []):
+        for produto, v in (("Soja", r[4]), ("Milho", r[5])):
+            if v is not None:
+                medias.append({"data": datas[r[0]], "cod_ibge": cod[pracas[r[1]]], "praca": pracas[r[1]],
+                               "produto": produto, "preco": round(v, 4)})
+    # atual: [data, praça, [soja por fonte], [milho por fonte]]
+    for r in p.get("atual", []):
+        for produto, valores in (("Soja", r[2]), ("Milho", r[3])):
+            for fonte, v in zip(fontes, valores):
+                if v is not None:
+                    por_fonte.append({"data": datas[r[0]], "cod_ibge": cod[pracas[r[1]]], "praca": pracas[r[1]],
+                                      "produto": produto, "fonte": fonte, "preco": v})
+    acumular("precos_medias.csv", ["data", "cod_ibge", "praca", "produto", "preco"], ["data", "praca", "produto"], medias)
+    acumular("precos_fontes.csv", ["data", "cod_ibge", "praca", "produto", "fonte", "preco"],
+             ["data", "praca", "produto", "fonte"], por_fonte)
+
+
+if __name__ == "__main__":
+    SAIDA.mkdir(parents=True, exist_ok=True)
+    cods = codigos()
+    partes = sys.argv[1:] or ["produtividade", "precos"]
+    if "produtividade" in partes:
+        produtividade(cods)
+    if "precos" in partes:
+        precos(cods)

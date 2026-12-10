@@ -19,7 +19,11 @@ const CONJ = [
   {nome: "Grãos: série histórica", fonte: "CONAB", tabela: "SerieHistoricaGraos", recorte: "Estado, por safra, desde 1976/77", arq: FileAttachment("data/conab_serie_historica_graos.parquet"), pasta: "conab"},
   {nome: "Grãos: levantamentos", fonte: "CONAB", tabela: "LevantamentoGraos", recorte: "Estado, por levantamento mensal", arq: FileAttachment("data/conab_levantamento_graos.parquet"), pasta: "conab"},
   {nome: "Cana-de-açúcar: série histórica", fonte: "CONAB", tabela: "SerieHistoricaCana", recorte: "Estado, por safra", arq: FileAttachment("data/conab_serie_historica_cana.parquet"), pasta: "conab"},
-  {nome: "Cana-de-açúcar: levantamentos", fonte: "CONAB", tabela: "LevantamentoCana", recorte: "Estado, por levantamento", arq: FileAttachment("data/conab_levantamento_cana.parquet"), pasta: "conab"}
+  {nome: "Cana-de-açúcar: levantamentos", fonte: "CONAB", tabela: "LevantamentoCana", recorte: "Estado, por levantamento", arq: FileAttachment("data/conab_levantamento_cana.parquet"), pasta: "conab"},
+  {nome: "Soja e milho por município", fonte: "Aprosoja/MS, SIGA-MS", tabela: "Painel de produtividade", recorte: "Município, por safra, desde 2013/14", arq: FileAttachment("data/siga_municipios.parquet"), pasta: "aprosoja"},
+  {nome: "Soja e milho, total do estado", fonte: "Aprosoja/MS, SIGA-MS", tabela: "Painel de produtividade", recorte: "Estado, por safra, desde 2013/14", arq: FileAttachment("data/siga_estado.parquet"), pasta: "aprosoja"},
+  {nome: "Preços: média das fontes", fonte: "Aprosoja/MS", tabela: "Painel de preço diário", recorte: "12 praças, diário, desde mar/2024", arq: FileAttachment("data/precos_medias.parquet"), pasta: "aprosoja"},
+  {nome: "Preços: cotações por fonte", fonte: "Aprosoja/MS", tabela: "Painel de preço diário", recorte: "12 praças, diário, desde mai/2026", arq: FileAttachment("data/precos_fontes.parquet"), pasta: "aprosoja"}
 ];
 
 async function csvCompleto(c) {
@@ -48,6 +52,7 @@ display(html`<table class="tabela-dados">
 
 - **IBGE**, Sistema IBGE de Recuperação Automática (SIDRA), API de agregados: PAM, PPM, PEVS e LSPA.
 - **CONAB**, Portal de Informações Agropecuárias, arquivos de dados de safra de grãos e de cana-de-açúcar.
+- **Aprosoja/MS**, painéis de produtividade (SIGA-MS) e de preço diário, com autorização da entidade.
 - Malha municipal: IBGE.
 
 ## Como os dados são apresentados
@@ -55,4 +60,6 @@ display(html`<table class="tabela-dados">
 - Os valores são mantidos como a fonte publica. "X" indica valor sob sigilo do IBGE.
 - Nas tabelas do IBGE, células vazias e zeros não são armazenados: a ausência de registro equivale a zero.
 - Valores monetários antigos estão na moeda corrente de cada ano (ver a coluna de unidade).
-- A coleta é automática, toda segunda-feira; o código está no [repositório do projeto](https://github.com/semadesc/painel-agro-ms).
+- Nos dados do SIGA-MS, a safra mais recente pode ser estimativa e vem identificada como tal; ausência de registro indica dado não publicado pela fonte.
+- Os preços da Aprosoja/MS ficam acumulados no painel: cotações antigas continuam disponíveis mesmo que saiam do painel de origem.
+- A coleta é automática: IBGE, CONAB e SIGA-MS toda segunda-feira, e preços diariamente. O código está no [repositório do projeto](https://github.com/semadesc/painel-agro-ms).
