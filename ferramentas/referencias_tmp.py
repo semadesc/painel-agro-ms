@@ -10,21 +10,11 @@ try:
     log.append(f"{r.status_code} {len(r.content)}")
     wb = openpyxl.load_workbook(io.BytesIO(r.content), read_only=False, data_only=True)
     log.append("abas: " + " | ".join(f"{ws.title} ({ws.max_row}x{ws.max_column})" for ws in wb.worksheets))
-    for ws in wb.worksheets:
-        pos = [(c.row, c.column) for row in ws.iter_rows() for c in row
-               if isinstance(c.value, str) and c.value.strip().upper() in ("MATO GROSSO DO SUL", "MS")]
-        if not pos:
-            continue
-        log.append(f"== aba {ws.title}: MS em {pos[:6]}")
-        lin, col = pos[0]
-        if ws.title.upper().startswith("VBP UF") or "UF" in ws.title.upper() and ws.max_row > 300:
-            for rr in range(max(1, lin - 3), lin + 50):
-                vals = [ws.cell(rr, cc).value for cc in range(max(1, col - 1), col + 14)]
-                log.append(f"{rr}: " + " | ".join("" if v is None else str(v)[:16] for v in vals))
-        else:
-            for rr in sorted({max(1, lin - 6), max(1, lin - 5), max(1, lin - 4), max(1, lin - 3), lin}):
-                vals = [ws.cell(rr, cc).value for cc in range(1, min(ws.max_column, 30) + 1)]
-                log.append(f"{rr}: " + " | ".join("" if v is None else str(v)[:14] for v in vals))
+    ws = wb["MS"]
+    for rr in range(1, ws.max_row + 1):
+        vals = [ws.cell(rr, cc).value for cc in range(1, ws.max_column + 1)]
+        if any(v is not None for v in vals):
+            log.append(f"{rr}: " + " | ".join("" if v is None else str(v)[:40] for v in vals))
     notas = set()
     for ws in wb.worksheets:
         for row in ws.iter_rows(values_only=True):
