@@ -25,7 +25,7 @@ const maiorProdutor = (await consulta(db, `select localidade from siga where cat
 <header class="pagina-topo">
   <span class="selo">Fonte: SIGA-MS (Aprosoja/MS)</span>
   <h1>Produção de soja e milho por município</h1>
-  <p class="lead">Área plantada, produção e produtividade da soja (1ª safra) e do milho de 2ª safra (safrinha) em cada município de Mato Grosso do Sul, por safra, segundo o Sistema de Informação Geográfica do Agronegócio (SIGA-MS). A safra mais recente pode ser uma estimativa e vem identificada como tal. A área das demais culturas está em <a href="./uso-solo">Uso e ocupação do solo</a>.</p>
+  <p class="lead">Área plantada, produção e produtividade da soja (1ª safra) e do milho de 2ª safra (safrinha) em cada município de Mato Grosso do Sul, por safra, segundo o Sistema de Informação Geográfica do Agronegócio (SIGA-MS). A safra mais recente pode ser uma estimativa e vem identificada como tal. A área das demais culturas está em <a href="./">Uso e ocupação do solo</a>.</p>
   <dl class="meta">
     <div><dt>Safras</dt><dd>${todasSafras[0]} a ${todasSafras.at(-1).replace(" (estimativa)", "")}</dd></div>
     <div><dt>Recorte</dt><dd>79 municípios e total do estado</dd></div>

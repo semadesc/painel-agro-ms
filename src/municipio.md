@@ -139,7 +139,7 @@ const tabelaUso = (periodo) => usoMun.filter((d) => d.periodo === periodo)
   </section>
 </div>
 
-<p class="fonte">Fonte: SIGA-MS (Aprosoja/MS), uso e ocupação do solo, licença CC BY-NC 4.0. <a href="./uso-solo">Abrir o uso do solo de todos os municípios</a></p>
+<p class="fonte">Fonte: SIGA-MS (Aprosoja/MS), uso e ocupação do solo, licença CC BY-NC 4.0. <a href="./">Abrir o uso do solo de todos os municípios</a></p>
 
 <h2 class="h2-azul">Dados do IBGE</h2>
 

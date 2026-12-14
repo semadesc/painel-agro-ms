@@ -8,7 +8,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-PAGINAS = ["index", "municipio", "uso-solo", "siga", "precos", "custo", "lavouras", "pecuaria", "florestas", "lspa", "conab", "vbp", "zae-zoneamento", "zae-solos", "zae-irrigacao", "dados"]
+PAGINAS = ["index", "municipio", "siga", "precos", "custo", "lavouras", "pecuaria", "florestas", "lspa", "conab", "vbp", "zae-zoneamento", "zae-solos", "zae-irrigacao", "dados"]
 saida = Path(sys.argv[1])
 saida.mkdir(parents=True, exist_ok=True)
 log = []
@@ -56,9 +56,9 @@ with sync_playwright() as p:
                 erros.clear()
                 pg.goto("http://localhost:8000/index.html", wait_until="networkidle")
                 pg.wait_for_timeout(5000)
-                pg.click(".explorador-controles .segmentado-opcoes button:has-text('2ª safra')")
+                pg.click(".filtros .segmentado-opcoes button:has-text('2ª safra') >> nth=0")
                 pg.wait_for_timeout(1500)
-                pg.select_option(".explorador-controles label.selecao:nth-of-type(2) select", label="Sorgo")
+                pg.select_option(".filtros label.selecao:nth-of-type(2) select >> nth=0", label="Sorgo")
                 pg.wait_for_timeout(2000)
                 pg.screenshot(path=str(saida / "index_sorgo.png"), full_page=False)
                 coletar_erros(pg, "index_sorgo", erros)
